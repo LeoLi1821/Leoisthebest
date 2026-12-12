@@ -1,666 +1,562 @@
-import { useState, useEffect } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { motion, AnimatePresence, MotionConfig, useMotionValue, useSpring, useTransform, useScroll } from 'framer-motion'
+import {
+  personalInfo, educationData, workData, projectDetails,
+  internshipData, researchData, aiProjectData, skillsData, honorsData,
+} from './data'
 
-const personalInfo = {
-  name: '李翱',
-  nameEn: 'Leo',
-  phone: '18138705503',
-  email: 'liaoleo1821@qq.com',
-  politicalStatus: '中共党员',
-  graduation: '2025年6月',
-  school1: '中国农业大学',
-  major1: '图书情报专硕',
-  school2: '黑龙江大学',
-  major2: '电子商务 + 新闻学',
-  strengths: ['数据洞察', '内容表达']
-}
+const BASE = import.meta.env.BASE_URL
+const OP_EASE = [0.625, 0.05, 0, 1]
 
-const aboutMe = {
-  description: '以实力立身，以才情筑己。本硕学业持续领跑，兼具数据洞察与文字创作能力。善用数据叙事，以内容传情，钟情数理逻辑，亦热爱笔墨山河。',
-  highlights: [
-    '数据敏感：专注于HR数据指标梳理，搭建数据模型帮助全国HRBP洞察',
-    '内容手感：30+原创文案，单篇5k+阅读是基操',
-    '协调能力：打通各个部门，成功落地全国性员工沟通平台"小鹿听你说"',
-    '文字功底：政策研究、课题报告、公众号运营全能选手'
-  ]
-}
-
-const educationData = [
-  {
-    school: '中国农业大学',
-    major: '图书情报专硕',
-    period: '2023.09 - 2025.06',
-    degree: '硕士 | 985/211/双一流',
-    rank: '2/17',
-    scholarship: '校级二等奖学金2次',
-    honors: '优秀中共党员、全国优秀荐读官',
-    role: '院党支部宣传委员',
-    description: '擅长内容宣传、活动统筹、文字撰稿、项目协调'
-  },
-  {
-    school: '黑龙江大学',
-    major: '电子商务 + 新闻学',
-    period: '2019.09 - 2023.06',
-    degree: '本科',
-    rank: '1/37',
-    scholarship: '校级二等奖学金3次',
-    honors: '',
-    role: '班长、院校友会理事长',
-    description: '具备统筹组织、跨部门沟通、活动策划能力'
-  }
-]
-
-const workData = [
-  {
-    company: '罗德公共关系顾问有限公司',
-    title: 'AAE（助理客户主任）',
-    period: '2026.03 - 2026.05',
-    tag: '',
-    achievements: [
-      { title: '品牌文案撰写', desc: '服务阿斯顿·马丁豪华汽车品牌，结合高端用户画像拆解传播需求，独立撰写全渠道品牌文案；复盘传播数据持续优化内容调性，统一品牌对外宣传口径', projectId: 'ruderfinn-copywriting' },
-      { title: '舆情数据分析', desc: '定期复盘舆情趋势、输出数据洞察报告，识别潜在口碑风险，为品牌传播策略调整提供支撑', projectId: 'ruderfinn-sentiment' }
-    ]
-  },
-  {
-    company: '瑞幸咖啡',
-    title: 'HRBP主管（数据运营方向）',
-    period: '2024.08 - 2026.01',
-    tag: '实习转正',
-    achievements: [
-      { title: '小鹿听你说平台AI优化项目', desc: '全权负责员工反馈平台全周期运营，完成3400条用户建议闭环；落地AI智能分类、OA线上流转，大幅提升协同效率', projectId: 'ai-platform' },
-      { title: '全国HRBP数据模型搭建', desc: '独立搭建2套核心业务数据模型，梳理68个经营核心指标；设计自动化表单&数据仪表盘，实现数据标准化可视化', projectId: 'data-model' },
-      { title: '跨部门项目落地', desc: '承接人才储备、门店管理能力升级等重点项目，统筹4场线上培训，项目交付率100%', projectId: 'cross-dept' }
-    ]
-  }
-]
-
-const projectDetails = {
-  'ruderfinn-copywriting': {
-    title: '品牌文案撰写 — 阿斯顿·马丁',
-    sections: [
-      { label: '背景', text: '服务阿斯顿·马丁豪华汽车品牌，结合高端用户画像拆解传播需求，负责全渠道品牌文案产出', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '拆解高端用户画像与传播需求，制定品牌文案策略',
-        '独立撰写全渠道品牌文案，统一品牌对外宣传口径',
-        '复盘传播数据，持续优化内容调性'
-      ]},
-      { label: '工作成果', text: '建立品牌文案标准化输出流程，统一对外宣传口径，有效提升品牌传播一致性', type: 'result', images: ['/Leoisthebest/罗德-配图1.png'] }
-    ]
-  },
-  'ruderfinn-sentiment': {
-    title: '舆情数据分析 — 阿斯顿·马丁',
-    sections: [
-      { label: '背景', text: '负责阿斯顿·马丁品牌舆情监测与数据分析，为品牌传播策略调整提供数据支撑', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '定期复盘舆情趋势，监测品牌口碑动态',
-        '输出数据洞察报告，识别潜在口碑风险',
-        '基于数据为品牌传播策略调整提供建议'
-      ]},
-      { label: '工作成果', text: '建立舆情数据监测体系，有效识别潜在口碑风险，为品牌传播决策提供专业数据支撑', type: 'result', images: ['/Leoisthebest/罗德-配图2.png'] }
-    ]
-  },
-  'ai-platform': {
-    title: '小鹿听你说平台AI优化项目',
-    sections: [
-      { label: '背景', text: '全权负责瑞幸咖啡员工反馈平台"小鹿听你说"全周期运营，面对3400条用户建议人工处理效率低、流转链路长的问题', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '搭建AI前端建议收集入口，实现用户反馈结构化采集',
-        '部署AI中台智能分类系统，自动识别建议类型与优先级',
-        '落地AI自动建议流转，打通OA线上审批与任务分派链路'
-      ]},
-      { label: '工作成果', text: '完成3400条用户建议闭环处理，落地AI智能分类与OA线上流转，大幅提升跨部门协同效率', type: 'result', images: ['/Leoisthebest/ai-frontend.jpg', '/Leoisthebest/ai-middleware.jpg', '/Leoisthebest/ai-auto-flow.png'] }
-    ]
-  },
-  'data-model': {
-    title: '全国HRBP数据模型搭建',
-    sections: [
-      { label: '背景', text: '全国HRBP缺乏统一的数据指标体系，经营数据分散、分析维度不一，难以支撑高效决策', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '基于全国HR常用数据维度，系统梳理68个经营核心指标',
-        '独立搭建2套核心业务数据模型，归纳指标逻辑与关联关系',
-        '设计自动化表单与数据仪表盘，实现数据标准化可视化呈现'
-      ]},
-      { label: '工作成果', text: '建立全国HRBP数据标准化体系，68个核心指标可视化呈现，数据模型支撑全国HRBP业务洞察与决策', type: 'result', images: ['/Leoisthebest/data-metrics.png', '/Leoisthebest/data-application.png'] }
-    ]
-  },
-  'cross-dept': {
-    title: '跨部门项目落地',
-    sections: [
-      { label: '背景', text: '承接人才储备、门店管理能力升级等跨部门重点项目，需统筹多方资源推动项目落地交付', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '统筹人才储备项目，协调各部门资源推进关键节点',
-        '推动门店管理能力升级，设计并组织4场线上培训',
-        '建立项目跟踪机制，确保各环节按时交付'
-      ]},
-      { label: '工作成果', text: '项目交付率100%，4场线上培训全员覆盖，跨部门协作流程标准化', type: 'result', images: ['/Leoisthebest/cross-dept1.png', '/Leoisthebest/cross-dept2.png'] }
-    ]
-  },
-  'intern-elsevier': {
-    title: '励德爱思唯尔信息技术（北京）有限公司',
-    sections: [
-      { label: '背景', text: '负责学术类新媒体全渠道运营，对标行业账号优化内容策略，以数据驱动提升品牌传播效果。', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '拆解同行学术新媒体选题、内容形式与传播路径，对标复盘迭代运营策略',
-        '运维公众号/小红书/微博，整合翻译国际学术资讯，原创策划文案',
-        '监控阅读、转发、活跃用户等KPI，输出数据周报，动态调整选题与发布节奏'
-      ]},
-      { label: '工作成果', text: '产出30+篇原创文案，单篇平均阅读5k+，形成竞品分析—内容创作—数据复盘完整闭环，有效提升品牌全域传播影响力', type: 'result', image: '/Leoisthebest/elsevier.png' }
-    ]
-  },
-  'intern-academy': {
-    title: '北京市农林科学院数据科学与农业经济研究所',
-    sections: [
-      { label: '背景', text: '参与《数字化促进城乡基本公共服务均等化》课题研究，完成政策梳理、文本建模与课题报告撰写，输出专业发展研判与落地建议', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        { text: '系统梳理156份国家、省级政策文件，采用政策文本编码完成归类拆分、维度拆解与逻辑建模', images: ['/Leoisthebest/academy-text1.png', '/Leoisthebest/academy-text2.png'] },
-        '整合行业业态数据与政策导向，独立完成整篇课题研究报告撰写'
-      ]},
-      { label: '工作成果', text: '输出城乡公共服务数字化发展专业研判结论，形成可落地优化建议，为课题研究提供完整理论与数据支撑', type: 'result', image: '/Leoisthebest/academy-conclusion.png' }
-    ]
-  },
-  'intern-hill': {
-    title: '伟达（中国）公共关系顾问有限公司',
-    sections: [
-      { label: '背景', text: '服务施耐德电气、建发集团等品牌客户，负责公关稿件创作、新品营销策划及全渠道品牌传播数据复盘工作', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '为施耐德电气撰写10+份专业公关新闻稿，分发搜狐、网易等十余家媒体平台，单篇稿件阅读量达1w+',
-        '参与新品营销方案策划，调研竞品传播渠道与内容调性，独立完成方案初稿及PPT制作',
-        '复盘建发集团全渠道传播数据，分析线下广告、SEO、媒体通稿投放效果，输出专业复盘PPT并向客户汇报'
-      ]},
-      { label: '工作成果', text: '产出多篇高传播度公关稿件，策划的营销方案被客户正式采纳落地；通过多维度数据复盘沉淀传播方法论，为品牌营销决策提供专业依据', type: 'result', image: '/Leoisthebest/hill-knowlton.png' }
-    ]
-  },
-  'intern-nandu': {
-    title: '广州市南都周刊传媒股份有限公司',
-    sections: [
-      { label: '背景', text: '负责社会热点选题采写、公众号栏目运营与社群渠道搭建，产出优质原创内容，提升媒体平台传播影响力', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '跟进考公、社会热点等事件，完成选题采访与新闻稿件撰写，多平台发布上线',
-        '统筹运营媒笔记公众号栏目，搭建公众号联动社群渠道',
-        '策划并推送13篇媒体行业经验专栏笔记，常态化稳定内容更新'
-      ]},
-      { label: '工作成果', text: '原创稿件在南都周刊全平台累计收获100w+总阅读量，专栏单篇稳定3k+阅读；搭建内容+社群运营闭环，有效沉淀用户、提升栏目品牌影响力', type: 'result', images: ['/Leoisthebest/nandu1.png', '/Leoisthebest/nandu2.png'] }
-    ]
-  },
-  'research-library-survey': {
-    title: '高校图书馆数字资源利用行为调研',
-    sections: [
-      { label: '背景', text: '针对高校图书馆数字资源使用效率低下的问题，带领团队进行系统性调研分析与优化', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '调研国内外12所高校图书馆数字化服务模式，完成SWOT竞品分析',
-        '设计问卷并访谈200+师生用户，挖掘核心需求',
-        '推动图书馆新增资源采购，落地外文教材阅读专栏'
-      ]},
-      { label: '工作成果', text: '形成2万字调研报告，获图书馆管理层正式采纳', type: 'result', images: ['/Leoisthebest/资源调研-配图1.png', '/Leoisthebest/资源调研-配图2.png', '/Leoisthebest/资源调研-配图3.png'] }
-    ]
-  },
-  'research-library-data': {
-    title: '高校图书馆读者资源利用数据可视化与分析',
-    sections: [
-      { label: '背景', text: '对图书馆40万条读者借阅数据进行清洗、分析与可视化呈现，挖掘用户行为模式', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '使用Python Pandas处理缺失值、异常值，规范化数据结构',
-        '基于Tableau/Excel构建12个数据看板，展示借阅趋势、热门资源等',
-        '识别高频读者群体，挖掘阅读偏好，输出用户行为分析报告'
-      ]},
-      { label: '工作成果', text: '调研报告被图书馆正式采用，用于指导采购决策', type: 'result', images: ['/Leoisthebest/图书馆数据-配图1.png', '/Leoisthebest/图书馆数据-配图2.png', '/Leoisthebest/图书馆数据-配图3.png', '/Leoisthebest/图书馆数据-配图4.png'] }
-    ]
-  },
-  'research-policy': {
-    title: '"双一流"背景下高等教育分类政策演进课题研究',
-    sections: [
-      { label: '背景', text: '参与研究中国双一流高校政策的演变历程与发展趋势，完成核心章节撰写', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '梳理2015-2023年政策文件、学术论文共计500+篇',
-        '运用Python进行关键词提取与语义网络分析',
-        '独立撰写"学科建设成效评估"核心章节，约8000字'
-      ]},
-      { label: '工作成果', text: '课题成果提交至教育部相关研究机构参考', type: 'result', images: ['/Leoisthebest/高校分类-配图.png', '/Leoisthebest/高校分类-配图1.png'] }
-    ]
-  },
-  'typeflow-engine': {
-    title: 'AI智能排版引擎',
-    sections: [
-      { label: '背景', text: '微信公众号排版耗时耗力，现有工具模板化严重、设计感不足，运营者需要反复手动调整样式，效率低下', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '设计专业级System Prompt，定义10种排版风格（简约商务/文艺清新/科技未来/中式国风等），覆盖主流公众号视觉需求',
-        '对接DeepSeek、GPT-4o、通义千问等多模型，支持流式输出实时预览生成过程',
-        '实现风格参考图解析，AI自动提取参考图配色与布局特征并还原',
-        '设计长图文模式，从封面到结尾形成连贯视觉流，像一张精心设计的长海报'
-      ]},
-      { label: '工作成果', text: 'AI一键生成高设计感排版，10种预设风格+自定义风格描述，生成效果远超传统模板工具', type: 'result', images: ['/Leoisthebest/typeflow-step3.png', '/Leoisthebest/typeflow-step4.png'] }
-    ]
-  },
-  'typeflow-dual-mode': {
-    title: '双模式编辑系统',
-    sections: [
-      { label: '背景', text: '不同用户对排版控制粒度需求不同：部分用户希望AI全自动生成，部分用户希望精细控制每个组件的样式', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '设计AI长图文模式：输入内容+风格描述，AI流式生成完整排版，支持中途停止与重新生成',
-        '设计手动组件模式：将内容拆分为标题/正文/分割线/图片/引导5类组件，用户可逐个选择样式',
-        '实现长图文→组件化自动转换，AI将长图文HTML拆解为独立可编辑组件',
-        '开发8种主题色系（简约/商务/中国风/文艺/可爱/科技/清新/复古），组件样式随主题联动'
-      ]},
-      { label: '工作成果', text: '双模式满足不同场景需求，AI模式一键出图，组件模式精细打磨，两种模式可自由切换', type: 'result', images: ['/Leoisthebest/typeflow-step1.png', '/Leoisthebest/typeflow-step2.png'] }
-    ]
-  },
-  'typeflow-parser': {
-    title: '多格式解析与微信适配',
-    sections: [
-      { label: '背景', text: '公众号运营者内容来源多样（Markdown/Word/PDF），且微信编辑器对HTML样式有严格限制，需解决格式兼容问题', type: 'bg' },
-      { label: '执行', text: '', type: 'action', bullets: [
-        '开发多格式文件解析器：Markdown直接解析、Word通过mammoth.js提取文本、PDF通过pdfjs-dist逐页提取',
-        '实现智能文本结构识别：自动区分标题/正文/引用/列表，短句识别为标题，长句识别为段落',
-        '开发微信兼容性清洗工具：移除class/id/style标签、过滤position:fixed/sticky、确保所有样式内联',
-        '实现一键复制到剪贴板功能，粘贴到微信编辑器样式完整保留'
-      ]},
-      { label: '工作成果', text: '支持Markdown/Word/PDF三种格式导入，微信编辑器粘贴样式零丢失，端到端排版效率提升10倍+', type: 'result', images: ['/Leoisthebest/typeflow-step0.png', '/Leoisthebest/typeflow-step5.png'] }
-    ]
-  }
-}
-
-const internshipData = [
-  {
-    company: '励德爱思唯尔信息技术（北京）有限公司',
-    title: '市场部新媒体实习生',
-    period: '2024.03 - 2024.07',
-    projectId: 'intern-elsevier',
-    achievements: [
-      { title: '竞品拆解内容策略', desc: '拆解同行学术新媒体选题、内容形式与传播路径，对标复盘迭代运营策略' },
-      { title: '全渠道内容运营', desc: '运维公众号/小红书/微博，整合翻译国际学术资讯，原创策划文案' },
-      { title: '数据驱动运营', desc: '监控阅读、转发、活跃用户等KPI，输出数据周报，动态调整选题与发布节奏' }
-    ]
-  },
-  {
-    company: '北京市农林科学院数据科学与农业经济研究所',
-    title: '政策研究实习生',
-    period: '2023.12 - 2024.03',
-    projectId: 'intern-academy',
-    achievements: [
-      { title: '政策文本编码建模', desc: '系统梳理156份国家、省级政策文件，采用政策文本编码完成归类拆分、维度拆解与逻辑建模' },
-      { title: '课题研究报告撰写', desc: '整合行业业态数据与政策导向，独立完成整篇课题研究报告撰写' }
-    ]
-  },
-  {
-    company: '伟达（中国）公共关系顾问有限公司',
-    title: '公关实习生',
-    period: '2022.12 - 2023.03',
-    projectId: 'intern-hill',
-    achievements: [
-      { title: '公关稿件创作与分发', desc: '为施耐德电气撰写10+份专业公关新闻稿，分发搜狐、网易等十余家媒体，单篇阅读量达1w+' },
-      { title: '新品营销方案策划', desc: '调研竞品传播渠道与内容调性，独立完成方案初稿及PPT制作，方案被客户正式采纳落地' },
-      { title: '全渠道传播数据复盘', desc: '复盘建发集团线下广告、SEO、媒体通稿等传播效果，输出专业复盘PPT并向客户汇报' }
-    ]
-  },
-  {
-    company: '广州市南都周刊传媒股份有限公司',
-    title: '运营组（深度训练营）',
-    period: '2021.04 - 2022.04',
-    projectId: 'intern-nandu',
-    achievements: [
-      { title: '热点选题采写', desc: '跟进考公、社会热点等事件选题采访与稿件撰写，多平台累计斩获100w+总阅读量' },
-      { title: '公众号栏目运营', desc: '统筹运营媒笔记公众号栏目，搭建公众号联动社群渠道，策划推送13篇行业经验专栏笔记，单篇稳定3k+' }
-    ]
-  }
-]
-
-const researchData = [
-  {
-    title: '高校图书馆数字资源利用行为调研',
-    role: '组长',
-    period: '2024.03 - 2024.09',
-    description: '针对高校图书馆数字资源使用效率低下的问题，带领团队进行系统性调研分析与优化。',
-    projectId: 'research-library-survey'
-  },
-  {
-    title: '高校图书馆读者资源利用数据可视化与分析',
-    role: '组员',
-    period: '2024.01 - 2024.06',
-    description: '对图书馆40万条读者借阅数据进行清洗、分析与可视化呈现，挖掘用户行为模式。',
-    projectId: 'research-library-data'
-  },
-  {
-    title: '"双一流"背景下高等教育分类政策演进课题研究',
-    role: '组员',
-    period: '2023.10 - 2024.03',
-    description: '参与研究中国双一流高校政策的演变历程与发展趋势，完成核心章节撰写。',
-    projectId: 'research-policy'
-  }
-]
-
-const aiProjectData = [
-  {
-    title: 'TypeFlow — AI公众号自动排版工具',
-    role: '独立开发者',
-    period: '2026.05',
-    url: 'https://wechat-editor-dusky.vercel.app',
-    description: '基于AI大模型的微信公众号智能排版工具，支持Markdown/Word/PDF多格式导入，AI一键生成设计感排版，10种预设风格+自定义风格描述，流式输出实时预览',
-    projectId: 'ai-typeflow',
-    achievements: [
-      { title: 'AI智能排版引擎', desc: '对接DeepSeek/GPT-4o等大模型，设计专业级System Prompt，实现从内容到高设计感HTML的一键转化', projectId: 'typeflow-engine' },
-      { title: '双模式编辑系统', desc: 'AI长图文模式（流式生成+风格参考图）+ 手动组件模式（标题/正文/分割线/图片/引导5类组件库）', projectId: 'typeflow-dual-mode' },
-      { title: '多格式解析与微信适配', desc: '支持Markdown/Word/PDF文件解析，微信内联样式清洗与兼容性处理，一键复制粘贴到公众号编辑器', projectId: 'typeflow-parser' }
-    ]
-  }
-]
-
-const skillsData = {
-  language: [
-    { name: '英语四级', level: 554, icon: '📝' },
-    { name: '英语六级', level: 477, icon: '📝' },
-    { name: '粤语母语', level: 100, icon: '🗣️' }
-  ],
-  dataTools: ['Python', 'SPSS', 'Excel', 'Tableau', 'Claude Code', 'Trae Vibe Coding'],
-  designTools: ['Midjourney AI生图', '剪映AI', 'PS', 'Canva', '秀米', '剪映', 'PR']
-}
-
-const honorsData = [
-  '校级二等奖学金（5次）',
-  '优秀中共党员',
-  '全国优秀荐读官',
-  '专业排名Top 5%（双学位）',
-  '省级挑战杯铜奖',
-  '省级电商三创赛二等奖'
-]
-
-const navItems = [
-  { id: 'hero', label: '首页' },
-  { id: 'about', label: '关于我' },
-  { id: 'education', label: '教育经历' },
-  { id: 'work', label: '正式工作经历' },
-  { id: 'ai-project', label: 'AI产品项目' },
-  { id: 'internship', label: '实习经历' },
-  { id: 'research', label: '科研项目' },
-  { id: 'skills', label: '专业技能' },
-  { id: 'honors', label: '荣誉奖项' },
-  { id: 'contact', label: '联系我' }
-]
-
-function Section({ id, children, className = '' }) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
-  
+/* ---------------------------- Micro-Interactions --------------------------- */
+function RollText({ children, className = '' }) {
+  const chars = Array.from(String(children))
   return (
-    <motion.section
-      id={id}
-      ref={ref}
-      initial={{ opacity: 0, y: 50 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
-      className={`py-16 md:py-24 ${className}`}
-    >
-      {children}
-    </motion.section>
+    <span className={`text-roll ${className}`}>
+      {chars.map((ch, i) => (
+        <span
+          key={i}
+          className="text-roll__char"
+          style={{ '--i': i }}
+          data-char={ch === ' ' ? '\u00A0' : ch}
+        >
+          {ch === ' ' ? '\u00A0' : ch}
+        </span>
+      ))}
+    </span>
   )
 }
 
-function TimelineCard({ data, isWork = false, isEducation = false, onProjectClick }) {
+function CornerArrow({ className = '' }) {
+  const svg = (
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.5 2.5v6.5h9" />
+      <path d="M8.5 6l3 3-3 3" />
+    </svg>
+  )
   return (
-    <div className="relative pl-8 border-l-2 border-ink-muted/20">
-      <div className="absolute -left-[9px] top-0 w-4 h-4 bg-royal rounded-full" />
-      <div className="bg-white rounded-lg p-6 mb-6 border border-ink-muted/10">
-        <div className="flex flex-wrap items-center gap-3 mb-2">
-          <h3 className="text-xl font-semibold text-ink">
-            {isWork ? data.company : data.school}
-          </h3>
-          {isEducation && (
-            <span className="px-2 py-1 bg-royal-pale text-royal-dark text-xs rounded">
-              {data.degree}
-            </span>
-          )}
-          {isWork && data.tag && (
-            <span className="px-2 py-1 bg-royal-pale text-royal-dark text-xs rounded">
-              {data.tag}
-            </span>
-          )}
-        </div>
-        <p className="text-ink-light mb-1">
-          {isWork ? data.title : data.major}
-        </p>
-        <p className="text-sm text-ink-muted mb-3">{data.period}</p>
-        
-        {isEducation && data.rank && (
-          <p className="text-sm mb-2">
-            <span className="font-semibold text-royal">专业排名: </span>
-            <span className="font-bold text-royal">{data.rank}</span>
-          </p>
-        )}
-        
-        {data.scholarship && (
-          <p className="text-sm text-ink-light mb-1">
-            <span className="font-medium">🏆 </span>{data.scholarship}
-          </p>
-        )}
-        
-        {data.honors && (
-          <p className="text-sm text-ink-light mb-1">
-            <span className="font-medium">⭐ </span>{data.honors}
-          </p>
-        )}
-        
-        {data.role && (
-          <p className="text-sm text-ink-light">
-            <span className="font-medium">📋 </span>{data.role}：{data.description}
-          </p>
-        )}
-        
-        {isWork && data.achievements && (
-          <ul className="mt-4 space-y-4">
-            {data.achievements.map((item, idx) => (
-              <li key={idx} className="text-sm text-ink-light">
-                {item.projectId ? (
-                  <button
-                    onClick={() => onProjectClick && onProjectClick(item.projectId)}
-                    className="group inline-flex items-center gap-2 px-3 py-1.5 -ml-3 rounded-lg text-royal font-semibold hover:bg-royal-pale transition-all duration-200"
-                  >
-                    <span>{item.title}</span>
-                    <svg className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                  </button>
-                ) : (
-                  <span className="font-semibold text-ink">{item.title}</span>
-                )}
-                <span className="ml-1">— {item.desc}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
+    <span className={`arrow-swap ${className}`}>
+      {svg}
+      {svg}
+    </span>
   )
 }
 
-function SkillBar({ name, level, icon }) {
+function MaskReveal({ children, className = '', delay = 0 }) {
   return (
-    <div className="flex items-center gap-3 p-3 bg-royal-pale/30 rounded-xl">
-      <span className="text-xl flex-shrink-0">{icon}</span>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-sm font-medium text-ink">{name}</span>
-          <span className="text-sm font-bold text-royal">{level}</span>
-        </div>
-        <div className="h-1.5 bg-ink-muted/10 rounded-full overflow-hidden">
-          <motion.div
-            initial={{ width: 0 }}
-            whileInView={{ width: `${Math.min(level, 100)}%` }}
-            transition={{ duration: 1, delay: 0.2 }}
-            className="h-full bg-gradient-to-r from-royal to-royal-light rounded-full"
-          />
-        </div>
-      </div>
-    </div>
+    <span className={`block overflow-hidden pb-[0.12em] -mb-[0.12em] ${className}`}>
+      <motion.span
+        className="block"
+        initial={{ y: '105%' }}
+        whileInView={{ y: '0%' }}
+        viewport={{ once: true, margin: '-60px' }}
+        transition={{ duration: 0.7, ease: OP_EASE, delay }}
+      >
+        {children}
+      </motion.span>
+    </span>
   )
 }
 
-function LanguageCard({ name, level, icon }) {
+function BrandBadge({ onClick, size = 'md', asDiv = false }) {
+  const isSm = size === 'sm'
+  const Tag = asDiv ? 'div' : 'button'
   return (
-    <div className="flex items-center gap-3 p-3.5 bg-royal-pale/30 rounded-xl group hover:bg-royal-pale/50 transition-colors duration-200">
-      <span className="text-xl flex-shrink-0">{icon}</span>
-      <div className="flex-1 min-w-0">
-        <span className="text-sm font-medium text-ink">{name}</span>
-      </div>
-      {level !== 100 && <span className="text-2xl font-bold text-royal">{level}</span>}
-    </div>
-  )
-}
-
-function SkillTag({ children }) {
-  return (
-    <motion.span
-      whileHover={{ scale: 1.05, y: -2 }}
-      className="inline-flex items-center px-3.5 py-2 bg-white text-ink-light text-sm rounded-xl mr-2 mb-2.5 border border-ink-muted/10 shadow-sm hover:shadow-md hover:border-royal/20 transition-all duration-200 cursor-default"
-    >
-      {children}
-    </motion.span>
-  )
-}
-
-function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
-    setMobileMenuOpen(false)
-  }
-
-  return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-ink-muted/10' : 'bg-white/80 backdrop-blur-sm'
+    <Tag
+      onClick={asDiv ? undefined : onClick}
+      aria-label={asDiv ? undefined : '回到顶部'}
+      className={`group flex flex-col items-center justify-between bg-op-grey border border-op-black/10 rounded-[10px] cursor-pointer select-none transition-colors hover:bg-[#ECE1CF] ${
+        isSm ? 'w-11 h-11 p-1 justify-center' : 'w-[80px] h-[96px] p-2'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
-          <span className="text-lg font-bold text-royal tracking-wide">Leo</span>
-          
-          <div className="hidden md:flex items-center space-x-1">
-            {navItems.slice(0, -1).map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className="px-3 py-2 text-sm text-ink-light hover:text-royal transition-colors"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-ink-light"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
-        </div>
-
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            className="md:hidden pb-4"
-          >
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className="block w-full text-left px-3 py-2 text-ink-light hover:text-royal"
-              >
-                {item.label}
-              </button>
-            ))}
-          </motion.div>
-        )}
-      </div>
-    </motion.nav>
+      <img
+        src={`${BASE}lion-mascot.png`}
+        alt="Leo"
+        className={`object-contain transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3 ${
+          isSm ? 'w-9 h-9' : 'w-13 h-13'
+        }`}
+      />
+      {!isSm && (
+        <span className="font-display text-[10px] font-bold uppercase tracking-tight leading-none text-center text-op-black">
+          LEO LI
+        </span>
+      )}
+    </Tag>
   )
 }
 
-function Hero() {
+function SectionHeading({ index, eyebrow, title, subtitle, dark = false }) {
   return (
-    <section id="hero" className="min-h-screen flex items-center pt-16">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        <div className="flex flex-col md:flex-row items-center gap-12">
+    <div className="max-w-[760px] mx-auto text-left md:text-center mb-14 md:mb-20">
+      <p className={`text-xs font-bold uppercase tracking-[0.12em] mb-4 ${dark ? 'text-op-orange' : 'text-op-orange'}`}>
+        {index} / {eyebrow}
+      </p>
+      <h2 className={`font-display text-3xl sm:text-5xl font-bold tracking-[-0.02em] leading-[1.08] mb-4 ${dark ? 'text-op-white' : 'text-op-black'}`}>
+        <MaskReveal>{title}</MaskReveal>
+      </h2>
+      {subtitle && (
+        <p className={`text-sm sm:text-base leading-relaxed max-w-[560px] md:mx-auto ${dark ? 'text-op-stone' : 'text-neutral-600'}`}>
+          {subtitle}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/* -------------------------- 3D Lenticular Card ----------------------------- */
+function LenticularCard({ children, className = '', maxTilt = 14, glare = true }) {
+  const ref = useRef(null)
+  const rawX = useMotionValue(0)
+  const rawY = useMotionValue(0)
+  const smoothX = useSpring(rawX, { stiffness: 180, damping: 22 })
+  const smoothY = useSpring(rawY, { stiffness: 180, damping: 22 })
+
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-maxTilt, maxTilt])
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [maxTilt, -maxTilt])
+  const sheenX = useTransform(smoothX, [-0.5, 0.5], ['0%', '100%'])
+  const sheenOpacity = useTransform(smoothX, [-0.5, 0, 0.5], [0.24, 0.04, 0.24])
+
+  const handleMove = (e) => {
+    const rect = ref.current?.getBoundingClientRect()
+    if (!rect) return
+    rawX.set((e.clientX - rect.left) / rect.width - 0.5)
+    rawY.set((e.clientY - rect.top) / rect.height - 0.5)
+  }
+
+  const handleLeave = () => {
+    rawX.set(0)
+    rawY.set(0)
+  }
+
+  return (
+    <div style={{ perspective: 1200 }} className="w-full">
+      <motion.div
+        ref={ref}
+        onMouseMove={handleMove}
+        onMouseLeave={handleLeave}
+        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        className={`relative rounded-[5px] overflow-hidden will-change-transform ${className}`}
+      >
+        {children}
+        {glare && (
+          <>
+            <div className="pointer-events-none absolute inset-0 lenticular-ridges opacity-50" />
+            <motion.div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                opacity: sheenOpacity,
+                background: 'linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.85) 50%, transparent 80%)',
+                backgroundSize: '200% 100%',
+                backgroundPositionX: sheenX,
+              }}
+            />
+          </>
+        )}
+      </motion.div>
+    </div>
+  )
+}
+
+/* ----------------------------- Odometer Loader ----------------------------- */
+function Preloader({ onDone }) {
+  const [pct, setPct] = useState(0)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onDone()
+      return
+    }
+    const steps = [24, 52, 79, 100]
+    const timers = steps.map((val, idx) => setTimeout(() => setPct(val), 115 * (idx + 1)))
+    const endTimer = setTimeout(onDone, 680)
+    return () => {
+      timers.forEach(clearTimeout)
+      clearTimeout(endTimer)
+    }
+  }, [onDone])
+
+  const formatted = String(pct).padStart(2, '0')
+
+  return (
+    <motion.div
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.4, ease: OP_EASE } }}
+      className="fixed inset-0 z-[120] bg-op-white flex flex-col items-center justify-center gap-3 px-6"
+    >
+      <img
+        src={`${BASE}lion-mascot.png`}
+        alt="Leo"
+        className="w-16 h-16 object-contain lion-bob"
+      />
+      <p className="font-display text-sm sm:text-base font-bold tracking-tight text-op-black flex items-center gap-1.5">
+        <span>Loading</span>
+        <span className="inline-flex items-center text-op-orange tabular-nums">
+          (
+          <span className="inline-block overflow-hidden h-[1.2em] leading-[1.2em]">
+            <motion.span
+              key={formatted}
+              initial={{ y: '100%' }}
+              animate={{ y: '0%' }}
+              transition={{ duration: 0.24, ease: OP_EASE }}
+              className="inline-block"
+            >
+              {formatted}
+            </motion.span>
+          </span>
+          )
+        </span>
+        <span className="text-[#6E5A4B] font-sans font-medium">Leo&apos;s interactive portfolio</span>
+      </p>
+    </motion.div>
+  )
+}
+
+/* ------------------------------- Navigation -------------------------------- */
+function FloatingNav({ onContact }) {
+  const [expanded, setExpanded] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const go = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    setMobileOpen(false)
+    setExpanded(false)
+  }
+
+  return (
+    <>
+      <motion.header
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: OP_EASE, delay: 0.1 }}
+        className="hidden md:flex fixed top-5 right-5 z-50 items-start gap-[5px]"
+      >
+        <div className="bg-op-black text-op-white rounded-[5px] p-2.5 flex flex-col gap-3 shadow-lg shadow-black/15">
+          <div className="flex items-center gap-1">
+            <div className={`nav-extra ${expanded ? 'is-open' : ''}`}>
+              <div className="nav-extra__inner">
+                {[
+                  { id: 'summary', label: '总览' },
+                  { id: 'education', label: '教育' },
+                  { id: 'internship', label: '实习' },
+                  { id: 'research', label: '科研' },
+                  { id: 'skills', label: '技能' },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => go(item.id)}
+                    className="group h-8 px-2.5 rounded-[2px] bg-white/20 text-[12px] font-bold tracking-tight whitespace-nowrap cursor-pointer hover:bg-white/30 transition-colors"
+                  >
+                    <RollText>{item.label}</RollText>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {[
+              { id: 'work', label: '工作' },
+              { id: 'ai-project', label: 'AI产品' },
+              { id: 'portfolio', label: '作品集' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => go(item.id)}
+                className="group h-8 px-3 rounded-[2px] bg-white/20 text-[12px] font-bold tracking-tight whitespace-nowrap cursor-pointer hover:bg-white/30 transition-colors"
+              >
+                <RollText>{item.label}</RollText>
+              </button>
+            ))}
+
+            <button
+              onClick={onContact}
+              className="group h-8 px-3.5 rounded-[2px] bg-op-white text-op-black text-[12px] font-bold tracking-tight whitespace-nowrap cursor-pointer"
+            >
+              <RollText>CONTACT</RollText>
+            </button>
+
+            <button
+              onClick={() => setExpanded((v) => !v)}
+              aria-label={expanded ? '收起导航' : '展开全部板块'}
+              className={`op-burger ${expanded ? 'is-open' : ''} w-8 h-8 rounded-[2px] bg-op-white text-op-black flex flex-col items-center justify-center gap-[5px] cursor-pointer`}
+            >
+              <span />
+              <span />
+            </button>
+          </div>
+
+          <p className="text-[11px] leading-[1.35] text-white/75 font-medium max-w-[340px]">
+            懂业务的 AI 落地者 × 数据与内容双栖操盘手
+          </p>
+        </div>
+
+        <BrandBadge onClick={() => go('hero')} />
+      </motion.header>
+
+      {/* Mobile Header */}
+      <header className="md:hidden fixed top-0 left-0 right-0 z-50 bg-op-white/95 backdrop-blur-md px-4 py-3 flex items-center justify-between border-b border-black/5">
+        <button onClick={() => go('hero')} className="flex items-center gap-2.5 cursor-pointer">
+          <BrandBadge size="sm" asDiv />
+          <span className="font-display text-xs font-bold uppercase tracking-tight">LEO LI</span>
+        </button>
+        <button
+          onClick={() => setMobileOpen((v) => !v)}
+          className="h-9 px-4 rounded-[2px] bg-op-black text-op-white text-xs font-bold uppercase tracking-tight cursor-pointer"
+        >
+          {mobileOpen ? 'CLOSE' : 'MENU'}
+        </button>
+      </header>
+
+      <AnimatePresence>
+        {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="flex-1 text-center md:text-left"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: OP_EASE }}
+            className="md:hidden fixed inset-0 z-40 bg-op-white pt-24 pb-8 px-5 flex flex-col justify-between overflow-y-auto"
           >
-            <p className="text-ink-muted mb-4">{personalInfo.politicalStatus} | {personalInfo.graduation}毕业</p>
-            <h1 className="text-4xl md:text-5xl font-bold text-ink mb-6">
-              {personalInfo.name} <span className="text-royal">({personalInfo.nameEn})</span>
-            </h1>
-            
-            <div className="flex flex-wrap gap-3 justify-center md:justify-start mb-8">
-              {personalInfo.strengths.map((strength, idx) => (
-                <span key={idx} className="px-4 py-2 bg-white text-ink-light rounded-full text-sm border border-ink-muted/15">
-                  {strength}
-                </span>
+            <nav className="flex flex-col items-center gap-4 my-auto">
+              {[
+                { id: 'summary', label: '总体叙述' },
+                { id: 'education', label: '教育经历' },
+                { id: 'work', label: '正式工作' },
+                { id: 'ai-project', label: 'AI 产品' },
+                { id: 'internship', label: '实习经历' },
+                { id: 'research', label: '科研项目' },
+                { id: 'skills', label: '技能与荣誉' },
+                { id: 'portfolio', label: '滑动作品集' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => go(item.id)}
+                  className="font-display text-2xl font-bold tracking-tight text-op-black cursor-pointer"
+                >
+                  {item.label}
+                </button>
               ))}
-            </div>
+            </nav>
 
-            <div className="space-y-3 text-ink-light mb-8">
-              <div className="flex items-center gap-3 justify-center md:justify-start">
-                <img src="/Leoisthebest/cau-logo.svg" alt="中国农业大学" className="w-8 h-8 flex-shrink-0" />
-                <span>{personalInfo.school1} · {personalInfo.major1}</span>
-              </div>
-              <div className="flex items-center gap-3 justify-center md:justify-start">
-                <img src="/Leoisthebest/hlju-logo.png" alt="黑龙江大学" className="w-8 h-8 flex-shrink-0" />
-                <span>{personalInfo.school2} · {personalInfo.major2}</span>
-              </div>
+            <div className="space-y-3 pt-6">
+              <button
+                onClick={() => { setMobileOpen(false); onContact() }}
+                className="group w-full h-12 rounded-[2px] bg-op-black text-op-white text-xs font-bold uppercase tracking-tight flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <RollText>CONTACT ME</RollText>
+                <CornerArrow />
+              </button>
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
 
-            <div className="flex flex-wrap gap-4 justify-center md:justify-start">
-              <a
-                href={`tel:${personalInfo.phone}`}
-                className="px-6 py-2.5 bg-royal text-white rounded-lg hover:bg-royal-dark transition-colors"
+/* --------- Hero: Kinetic Background + Hand Holding Scroll-Animated Card ---- */
+function Hero({ ready, onContact }) {
+  const containerRef = useRef(null)
+  const [flipped, setFlipped] = useState(false)
+
+  // Scroll-scrubbed card & hand choreography (like Orange Panda!)
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end start'],
+  })
+
+  // Card smoothly lifts off the taped board, swings and tilts as you scroll down
+  const cardY = useTransform(scrollYProgress, [0, 0.65, 1], [0, -95, -180])
+  const cardX = useTransform(scrollYProgress, [0, 0.7, 1], [0, -70, -120])
+  const cardRotateZ = useTransform(scrollYProgress, [0, 0.6, 1], [-3, 6, 12])
+  const cardScale = useTransform(scrollYProgress, [0, 0.6, 1], [1, 1.06, 0.94])
+
+  // Mascot gently hops in opposite parallax as you scroll
+  const mascotY = useTransform(scrollYProgress, [0, 0.7, 1], [0, 48, 110])
+  const mascotRotate = useTransform(scrollYProgress, [0, 0.7], [-2, 8])
+
+  // Giant wordmark gentle vertical parallax (no left clipping)
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], [0, -32])
+
+  // Interactive cursor-following warm honey aura
+  const mouseX = useMotionValue(50)
+  const mouseY = useMotionValue(40)
+  const smoothMX = useSpring(mouseX, { stiffness: 70, damping: 24 })
+  const smoothMY = useSpring(mouseY, { stiffness: 70, damping: 24 })
+  const spotlightBg = useTransform(
+    [smoothMX, smoothMY],
+    ([x, y]) => `radial-gradient(560px circle at ${x}% ${y}%, rgba(224, 122, 24, 0.16), transparent 68%)`
+  )
+
+  const handleHeroMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    mouseX.set(((e.clientX - rect.left) / rect.width) * 100)
+    mouseY.set(((e.clientY - rect.top) / rect.height) * 100)
+  }
+
+  return (
+    <section
+      id="hero"
+      ref={containerRef}
+      onMouseMove={handleHeroMouseMove}
+      className="relative md:h-[175vh] bg-op-white text-op-black"
+    >
+      <div className="md:sticky md:top-0 min-h-screen md:h-screen flex flex-col justify-between pt-20 md:pt-8 px-4 md:px-6 overflow-hidden">
+        {/* Layer 1: Dynamic Background Effects */}
+        <div className="pointer-events-none absolute inset-0 hero-kinetic-grid opacity-80" />
+        <motion.div className="pointer-events-none absolute inset-0" style={{ background: spotlightBg }} />
+        <div className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-op-orange/10 blur-3xl hero-orb-1" />
+        <div className="pointer-events-none absolute bottom-10 right-[22%] w-[360px] h-[360px] rounded-full bg-black/[0.05] blur-3xl hero-orb-2" />
+
+        {/* Rotating Circular Kinetic Stamp (Desktop mid-left) */}
+        <div className="pointer-events-none hidden lg:flex absolute left-8 top-[46%] items-center justify-center w-32 h-32 opacity-75">
+          <svg viewBox="0 0 120 120" className="w-full h-full op-spin-slow">
+            <defs>
+              <path id="leoCircle" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+            </defs>
+            <text fill="#000000" fontSize="9.5" fontWeight="700" letterSpacing="2.4">
+              <textPath href="#leoCircle">DATA INSIGHT · AI PRODUCT · CONTENT ·</textPath>
+            </text>
+          </svg>
+          <span className="absolute w-2.5 h-2.5 rounded-full bg-op-orange" />
+        </div>
+
+        {/* Top-Left Playful Bold Headline + Quick Pills */}
+        <div className="relative z-20 max-w-2xl pt-3 md:pt-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-op-grey border border-black/10 text-xs font-bold mb-4">
+            <span className="w-2 h-2 rounded-full bg-op-orange animate-pulse" />
+            <span>{personalInfo.politicalStatus} · {personalInfo.graduation}毕业 · {personalInfo.school1}</span>
+          </div>
+
+          <h1 className="font-display text-[46px] sm:text-[64px] lg:text-[78px] font-bold tracking-[-0.02em] leading-[1.02]">
+            <span className="block overflow-hidden pb-1">
+              <motion.span
+                className="block"
+                initial={{ y: '105%' }}
+                animate={ready ? { y: '0%' } : { y: '105%' }}
+                transition={{ duration: 0.75, ease: OP_EASE }}
               >
-                📞 电话联系
-              </a>
-              <a
-                href={`mailto:${personalInfo.email}`}
-                className="px-6 py-2.5 border-2 border-ink-muted/30 text-ink-light rounded-lg hover:border-royal hover:text-royal transition-colors"
+                你好，
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden pb-1">
+              <motion.span
+                className="block"
+                initial={{ y: '105%' }}
+                animate={ready ? { y: '0%' } : { y: '105%' }}
+                transition={{ duration: 0.75, ease: OP_EASE, delay: 0.08 }}
               >
-                ✉️ 发送邮件
-              </a>
+                我是<span className="text-op-orange">{personalInfo.name}</span>（{personalInfo.nameEn}）
+              </motion.span>
+            </span>
+          </h1>
+
+          {/* 3 Compact Blocks: 数据洞察、内容生花、聊一聊 */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.6, ease: OP_EASE, delay: 0.2 }}
+            className="mt-6 flex flex-wrap items-center gap-2.5"
+          >
+            {['数据洞察', '内容生花'].map((tag) => (
+              <span
+                key={tag}
+                className="px-3.5 py-2 rounded-[4px] bg-op-white/90 border border-black/12 text-xs sm:text-sm font-bold shadow-xs"
+              >
+                {tag}
+              </span>
+            ))}
+            <button
+              onClick={onContact}
+              className="group inline-flex items-center gap-2 h-9 px-4 rounded-[4px] bg-op-black text-op-white text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              <RollText>聊一聊</RollText>
+              <CornerArrow />
+            </button>
+          </motion.div>
+        </div>
+
+        {/* Center-Right: Washi-Taped Polaroid Photo Card + Watercolor Mascot */}
+        <div className="relative z-20 my-10 md:my-0 md:absolute md:right-[7%] lg:right-[11%] md:top-[22%] w-[290px] sm:w-[330px] lg:w-[370px] mx-auto md:mx-0 flex items-center justify-center">
+          {/* Taped Polaroid Card (detaches & floats on scroll) */}
+          <motion.div
+            initial={{ opacity: 0, y: 36, rotate: -5 }}
+            animate={ready ? { opacity: 1, y: 0, rotate: -3 } : { opacity: 0, y: 36 }}
+            transition={{ duration: 0.85, ease: OP_EASE, delay: 0.14 }}
+            style={{ y: cardY, x: cardX, rotate: cardRotateZ, scale: cardScale }}
+            className="relative z-20 w-[240px] sm:w-[270px] lg:w-[295px]"
+          >
+            {/* Translucent Warm Honey Washi Tape Strip */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 w-24 h-7 bg-[#E07A18]/45 backdrop-blur-[1px] -rotate-2 shadow-xs border-x border-white/40"
+              style={{ clipPath: 'polygon(3% 0%, 97% 2%, 100% 96%, 0% 100%)' }}
+            />
+
+            <div
+              onMouseEnter={() => setFlipped(true)}
+              onMouseLeave={() => setFlipped(false)}
+              onClick={() => setFlipped((v) => !v)}
+              className="cursor-pointer"
+            >
+              <LenticularCard
+                maxTilt={15}
+                className="bg-op-card p-3 pb-10 rounded-[10px] shadow-[0_26px_60px_-16px_rgba(43,31,22,0.28)] border border-op-black/10"
+              >
+                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[6px] bg-op-grey">
+                  <img
+                    src={`${BASE}avatar.jpg`}
+                    alt="李翱 Leo"
+                    className={`w-full h-full object-cover transition-transform duration-700 ease-out ${
+                      flipped ? 'scale-105' : 'scale-100'
+                    }`}
+                  />
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-t from-[#1E1510]/85 via-[#1E1510]/15 to-transparent flex flex-col justify-end p-4 text-white transition-opacity duration-500 ${
+                      flipped ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  >
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-op-blush mb-1">
+                      {personalInfo.strengths.join(' × ')}
+                    </span>
+                    <p className="font-display text-lg font-bold leading-tight">
+                      {personalInfo.name} · {personalInfo.nameEn}
+                    </p>
+                    <p className="text-xs text-white/85 mt-0.5">
+                      {personalInfo.school1} · {personalInfo.major1}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Polaroid Bottom Caption Strip (right-aligned with clear space from mascot) */}
+                <div className="absolute bottom-2.5 left-4 right-4 flex items-center justify-end gap-2 text-[11px] font-bold tracking-tight text-[#6E5A4B]">
+                  <span>{personalInfo.name} · {personalInfo.nameEn}</span>
+                  <span className="text-op-orange">2026</span>
+                </div>
+              </LenticularCard>
             </div>
           </motion.div>
 
+          {/* Watercolor Lion Mascot Sitting Cheerfully Beside the Polaroid (clear of caption) */}
+          <motion.img
+            src={`${BASE}lion-mascot.png`}
+            alt=""
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 0.85, y: 24 }}
+            animate={ready ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.85, y: 24 }}
+            transition={{ duration: 0.8, ease: OP_EASE, delay: 0.28 }}
+            style={{ y: mascotY, rotate: mascotRotate }}
+            className="pointer-events-none select-none absolute -bottom-12 -left-16 sm:-left-20 w-[112px] sm:w-[132px] lg:w-[144px] z-30 drop-shadow-[0_14px_22px_rgba(43,31,22,0.22)] lion-bob"
+          />
+        </div>
+
+        {/* Bottom Edge-Bleeding Giant Playful Wordmark */}
+        <div className="relative z-10 mt-auto pt-4 -mx-2 overflow-hidden select-none">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex-1 flex justify-center"
+            initial={{ y: '100%' }}
+            animate={ready ? { y: '0%' } : { y: '100%' }}
+            transition={{ duration: 0.9, ease: OP_EASE, delay: 0.16 }}
+            style={{ y: wordmarkY }}
+            className="font-display text-[21vw] md:text-[14.5vw] font-extrabold tracking-[-0.04em] leading-[0.84] text-op-black whitespace-nowrap"
           >
-            <div className="w-48 h-48 md:w-72 md:h-72 rounded-2xl overflow-hidden shadow-xl ring-2 ring-royal/20">
-              <img 
-                src="/Leoisthebest/证件照2026.jpg" 
-                alt="李翱 Leo" 
-                className="w-full h-full object-cover"
-              />
-            </div>
+            Leo Li<span className="text-op-orange">.</span>
           </motion.div>
         </div>
       </div>
@@ -668,77 +564,936 @@ function Hero() {
   )
 }
 
-function About() {
+/* -------------- TOTAL (Part 1): Refocused Executive Summary ---------------- */
+const EXECUTIVE_PILLARS = [
+  {
+    num: '01',
+    tag: 'AI PRODUCT & AUTOMATION',
+    title: 'AI 产品落地与流程提效',
+    metric: '3400+ 建议闭环 · 10× 排版提效',
+    desc: '在瑞幸咖啡主导「小鹿听你说」AI 升级，落地前端采集、中台智能分类与 OA 自动流转；并独立开发上线多模型 AI 公众号排版产品 TypeFlow，打通真实业务提效闭环。',
+  },
+  {
+    num: '02',
+    tag: 'DATA MODELING & INSIGHTS',
+    title: '数据建模与经营洞察',
+    metric: '68 核心指标 · 40 万条数据',
+    desc: '独立搭建全国 HRBP 2 套核心业务数据模型、梳理 68 个经营指标与可视化仪表盘；科研阶段清洗分析 40 万条借阅数据并完成 156 份政策文本编码建模。',
+  },
+  {
+    num: '03',
+    tag: 'BRAND PR & VIRAL CONTENT',
+    title: '品牌公关与爆款内容操盘',
+    metric: '100W+ 全平台阅读 · 豪华车/500强',
+    desc: '在罗德服务阿斯顿·马丁、伟达服务施耐德与建发集团，并在爱思唯尔与南都周刊累计产出 100w+ 阅读原创内容，兼具策略拆解与高转化文字表达力。',
+  },
+]
+
+const KPI_STRIP = [
+  { value: '2/17', label: '中国农大硕士排名' },
+  { value: '1/37', label: '黑龙江大学本科排名' },
+  { value: '3400+', label: 'AI 平台建议闭环' },
+  { value: '68', label: 'HRBP 核心经营指标' },
+  { value: '100W+', label: '原创内容累计阅读' },
+]
+
+function ExecutiveSummary() {
   return (
-    <Section id="about">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <h2 className="text-3xl font-bold text-ink text-center mb-12">关于我</h2>
-        <div className="bg-white rounded-xl p-8 shadow-sm border border-ink-muted/10">
-          <p className="text-lg text-ink-light leading-relaxed mb-8">
-            {aboutMe.description}
-          </p>
-          
-          <div className="grid md:grid-cols-2 gap-4">
-            {aboutMe.highlights.map((item, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                className="flex items-start gap-3 p-4 bg-royal-pale/50 rounded-lg border-l-3 border-royal"
+    <section id="summary" className="bg-op-black text-op-white py-24 md:py-32 px-4 md:px-6">
+      <div className="max-w-[1200px] mx-auto">
+        <div className="grid lg:grid-cols-12 gap-8 items-end mb-14 md:mb-16">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-op-orange mb-4">
+              EXECUTIVE SUMMARY / 总体叙述
+            </p>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.02em] leading-[1.1]">
+              <MaskReveal>懂业务的 AI 落地者，</MaskReveal>
+              <MaskReveal delay={0.08}>数据与内容双栖操盘手</MaskReveal>
+            </h2>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-sm sm:text-base text-op-stone leading-relaxed">
+              985 图书情报专硕（2/17）× 电商与新闻双学位（1/37）。横跨 <span className="text-white font-semibold">瑞幸咖啡、罗德公关、爱思唯尔、伟达公关与南都周刊</span>，始终围绕「用数据定位问题、用 AI 提效闭环、用内容放大声量」三条主线拿结果。
+            </p>
+          </div>
+        </div>
+
+        {/* 3 Sharp Pillars */}
+        <div className="grid md:grid-cols-3 gap-[5px] mb-[5px]">
+          {EXECUTIVE_PILLARS.map((p, idx) => (
+            <motion.div
+              key={p.num}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.55, ease: OP_EASE, delay: idx * 0.08 }}
+              className="group bg-white/[0.06] hover:bg-white/[0.11] rounded-[5px] p-7 flex flex-col justify-between transition-colors duration-300"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <span className="font-display text-xs font-bold text-op-orange">{p.num} / {p.tag}</span>
+                  <span className="w-2 h-2 rounded-full bg-white/30 group-hover:bg-op-orange transition-colors" />
+                </div>
+                <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight mb-3 text-op-white">
+                  {p.title}
+                </h3>
+                <p className="text-sm text-op-stone leading-relaxed mb-6">
+                  {p.desc}
+                </p>
+              </div>
+              <div className="pt-4 border-t border-white/10">
+                <span className="font-display text-sm font-bold text-op-white">
+                  {p.metric}
+                </span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* 5-Column KPI Strip */}
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-[5px]">
+          {KPI_STRIP.map((m) => (
+            <div key={m.label} className="bg-white/[0.04] rounded-[5px] p-5 sm:p-6 last:col-span-2 md:last:col-span-1">
+              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-op-white">
+                {m.value}
+              </p>
+              <p className="text-xs font-semibold text-op-stone mt-1.5">{m.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------- PART 01: Education ------------------------------ */
+function EducationSection() {
+  const logos = ['cau-logo.svg', 'hlju-logo.png']
+  return (
+    <section id="education" className="bg-op-white text-op-black py-24 md:py-32 px-4 md:px-6">
+      <div className="max-w-[1140px] mx-auto">
+        <SectionHeading
+          index="01"
+          eyebrow="EDUCATION"
+          title="教育经历"
+          subtitle="本硕专业排名均稳居前列，兼具信息科学的数据方法论与新闻传播的内容洞察力。"
+        />
+
+        <div className="grid md:grid-cols-2 gap-[5px]">
+          {educationData.map((edu, i) => (
+            <div key={edu.school} className="bg-op-grey rounded-[5px] p-7 md:p-9 flex flex-col justify-between">
+              <div>
+                <div className="flex items-start justify-between gap-4 mb-8">
+                  <div className="flex items-center gap-4">
+                    <span className="w-13 h-13 rounded-[5px] bg-op-white border border-black/8 p-1.5 flex items-center justify-center shrink-0">
+                      <img src={`${BASE}${logos[i]}`} alt={edu.school} className="w-full h-full object-contain" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-2xl font-bold tracking-tight">{edu.school}</h3>
+                      <p className="text-sm text-neutral-600 font-medium">{edu.major}</p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-bold text-neutral-500 whitespace-nowrap pt-1">{edu.period}</span>
+                </div>
+
+                <div className="flex items-end justify-between border-b border-black/10 pb-6 mb-6">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 block mb-1">
+                      专业排名
+                    </span>
+                    <span className="font-display text-4xl sm:text-5xl font-extrabold text-op-orange leading-none">
+                      {edu.rank}
+                    </span>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-[2px] bg-op-black text-op-white text-xs font-bold">
+                    {edu.degree}
+                  </span>
+                </div>
+
+                <dl className="space-y-2.5 text-sm">
+                  {edu.scholarship && (
+                    <div className="flex gap-3">
+                      <dt className="w-14 shrink-0 font-bold text-neutral-400">奖学金</dt>
+                      <dd className="text-neutral-800">{edu.scholarship}</dd>
+                    </div>
+                  )}
+                  {edu.honors && (
+                    <div className="flex gap-3">
+                      <dt className="w-14 shrink-0 font-bold text-neutral-400">荣誉</dt>
+                      <dd className="text-neutral-800">{edu.honors}</dd>
+                    </div>
+                  )}
+                  <div className="flex gap-3">
+                    <dt className="w-14 shrink-0 font-bold text-neutral-400">职务</dt>
+                    <dd className="text-neutral-800">{edu.role} · {edu.description}</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------- PART 02: Work ----------------------------------- */
+function WorkSection({ onOpen }) {
+  return (
+    <section id="work" className="bg-op-grey text-op-black py-24 md:py-32 px-4 md:px-6">
+      <div className="max-w-[1140px] mx-auto">
+        <SectionHeading
+          index="02"
+          eyebrow="WORK EXPERIENCE"
+          title="正式工作经历"
+          subtitle="点击任意项目卡片，即可查看完整 STAR 案例复盘与项目实景配图。"
+        />
+
+        <div className="space-y-8">
+          {workData.map((w) => (
+            <div key={w.company} className="bg-op-white rounded-[5px] p-6 sm:p-9 grid lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-xs font-bold text-neutral-500">{w.period}</span>
+                  {w.tag && (
+                    <span className="px-2 py-0.5 rounded-[2px] bg-op-orange text-op-white text-[11px] font-bold">
+                      {w.tag}
+                    </span>
+                  )}
+                </div>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold leading-tight mb-2">
+                  {w.company}
+                </h3>
+                <p className="text-sm sm:text-base font-semibold text-neutral-600">{w.title}</p>
+              </div>
+
+              <div className="lg:col-span-8 space-y-[5px]">
+                {w.achievements.map((ach, idx) => (
+                  <button
+                    key={ach.title}
+                    onClick={() => onOpen(ach.projectId)}
+                    className="group w-full text-left bg-op-grey hover:bg-op-black hover:text-op-white rounded-[5px] p-5 transition-colors duration-300 cursor-pointer"
+                  >
+                    <div className="flex items-start justify-between gap-4 mb-1.5">
+                      <span className="text-xs font-bold uppercase opacity-55">0{idx + 1} / PROJECT DETAIL</span>
+                      <CornerArrow />
+                    </div>
+                    <h4 className="font-display text-lg sm:text-xl font-bold mb-1.5">{ach.title}</h4>
+                    <p className="text-sm opacity-75 leading-relaxed">{ach.desc}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------- PART 03: AI Product ----------------------------- */
+function AIProjectSection({ onOpen }) {
+  const aiProj = aiProjectData[0]
+  if (!aiProj) return null
+
+  return (
+    <section id="ai-project" className="bg-op-dark text-op-white py-24 md:py-32 px-4 md:px-6">
+      <div className="max-w-[1140px] mx-auto">
+        <SectionHeading
+          index="03"
+          eyebrow="AI PRODUCT"
+          title="AI 产品项目"
+          subtitle="从 0 到 1 独立设计开发上线的 AI 效率工具，真正解决公众号运营者的排版痛点。"
+          dark
+        />
+
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center bg-white/[0.04] border border-white/10 rounded-[5px] p-6 sm:p-10">
+          <div className="lg:col-span-6">
+            <div className="flex items-center gap-2.5 mb-4">
+              <span className="px-2.5 py-1 rounded-[2px] bg-op-orange text-op-white text-[11px] font-bold uppercase">
+                {aiProj.role}
+              </span>
+              <span className="text-xs font-bold text-op-stone">{aiProj.period}</span>
+            </div>
+            <h3 className="font-display text-3xl sm:text-4xl font-bold leading-tight mb-4">
+              {aiProj.title}
+            </h3>
+            <p className="text-sm sm:text-base text-op-stone leading-relaxed mb-6">
+              {aiProj.description}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 mb-8">
+              {aiProj.url && (
+                <a
+                  href={aiProj.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2.5 h-11 px-5 rounded-[2px] bg-op-white text-op-black text-xs font-bold uppercase tracking-tight cursor-pointer"
+                >
+                  <RollText>LIVE DEMO</RollText>
+                  <CornerArrow />
+                </a>
+              )}
+              <button
+                onClick={() => onOpen('typeflow-engine')}
+                className="link-line text-xs font-bold uppercase text-op-white cursor-pointer"
               >
-                <span className="text-royal text-xl">✦</span>
-                <span className="text-ink-light">{item}</span>
-              </motion.div>
+                查看完整架构拆解
+              </button>
+            </div>
+
+            <div className="space-y-[5px]">
+              {aiProj.achievements.map((ach, i) => (
+                <button
+                  key={ach.title}
+                  onClick={() => onOpen(ach.projectId)}
+                  className="group w-full text-left bg-white/[0.06] hover:bg-op-white hover:text-op-black rounded-[5px] p-4 sm:p-5 transition-colors duration-300 cursor-pointer flex items-start justify-between gap-4"
+                >
+                  <div>
+                    <p className="font-display text-base font-bold mb-1">
+                      <span className="text-op-orange mr-2 text-xs">0{i + 1}</span>
+                      {ach.title}
+                    </p>
+                    <p className="text-xs sm:text-sm opacity-75 leading-relaxed">{ach.desc}</p>
+                  </div>
+                  <CornerArrow className="mt-1" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div onClick={() => onOpen('typeflow-engine')} className="cursor-pointer">
+              <LenticularCard maxTilt={12} className="border border-white/15 shadow-2xl">
+                <img
+                  src={`${BASE}poster-typeflow.jpg`}
+                  alt="TypeFlow AI 大字海报封面"
+                  className="w-full aspect-[4/3] object-cover"
+                />
+              </LenticularCard>
+            </div>
+            <p className="mt-3 text-[11px] font-bold uppercase tracking-tight text-op-stone text-right">
+              HOVER TO TILT · CLICK FOR CASE STUDY
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------- PART 04: Internship ----------------------------- */
+function InternshipSection({ onOpen }) {
+  return (
+    <section id="internship" className="bg-op-white text-op-black py-24 md:py-32 px-4 md:px-6">
+      <div className="max-w-[1140px] mx-auto">
+        <SectionHeading
+          index="04"
+          eyebrow="INTERNSHIP"
+          title="实习经历"
+          subtitle="横跨外企学术出版、科研院所政策研究、国际 4A 公关与头部媒体，每段均沉淀可量化成果。"
+        />
+
+        <ul className="op-dim-grid grid md:grid-cols-2 gap-[5px]">
+          {internshipData.map((item) => (
+            <li key={item.company}>
+              <button
+                type="button"
+                onClick={() => onOpen(item.projectId)}
+                className="op-dim-card group w-full h-full bg-op-grey rounded-[5px] p-6 sm:p-8 text-left flex flex-col justify-between cursor-pointer"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-4 mb-3">
+                    <span className="text-xs font-bold text-neutral-500">{item.period}</span>
+                    <CornerArrow className="text-op-black" />
+                  </div>
+                  <h3 className="font-display text-xl sm:text-2xl font-bold leading-snug mb-1">
+                    {item.company}
+                  </h3>
+                  <p className="text-sm font-bold text-op-orange mb-5">{item.title}</p>
+
+                  <ul className="space-y-2.5 text-sm text-neutral-700 leading-relaxed">
+                    {item.achievements.map((ach) => (
+                      <li key={ach.title} className="flex gap-2.5">
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-op-black shrink-0" />
+                        <span>
+                          <strong className="text-op-black">{ach.title}</strong> — {ach.desc}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-black/10 flex items-center justify-between text-xs font-bold uppercase">
+                  <span>查看详情与配图</span>
+                  <span className="text-op-orange">CASE STUDY →</span>
+                </div>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------- PART 05: Research ------------------------------- */
+function ResearchSection({ onOpen }) {
+  return (
+    <section id="research" className="bg-op-grey text-op-black py-24 md:py-32 px-4 md:px-6">
+      <div className="max-w-[1140px] mx-auto">
+        <SectionHeading
+          index="05"
+          eyebrow="RESEARCH"
+          title="科研项目"
+          subtitle="以 Python 数据清洗、可视化与政策文本挖掘支撑学术与机构决策。"
+        />
+
+        <ul className="op-dim-grid grid md:grid-cols-3 gap-[5px]">
+          {researchData.map((r) => (
+            <li key={r.title}>
+              <button
+                type="button"
+                onClick={() => onOpen(r.projectId)}
+                className="op-dim-card group w-full h-full bg-op-white rounded-[5px] p-6 sm:p-7 text-left flex flex-col justify-between cursor-pointer"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <span className={`px-2 py-0.5 rounded-[2px] text-[11px] font-bold ${
+                      r.role === '组长' ? 'bg-op-orange text-op-white' : 'bg-op-black text-op-white'
+                    }`}>
+                      {r.role}
+                    </span>
+                    <CornerArrow className="text-op-black" />
+                  </div>
+                  <h3 className="font-display text-lg sm:text-xl font-bold leading-snug mb-3">
+                    {r.title}
+                  </h3>
+                  <p className="text-sm text-neutral-600 leading-relaxed mb-6">{r.description}</p>
+                </div>
+                <div className="pt-4 border-t border-black/10 flex items-center justify-between text-xs font-bold text-neutral-500">
+                  <span>{r.period}</span>
+                  <span className="text-op-black">查看报告 →</span>
+                </div>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------ PART 06: Skills & Honors ------------------------------- */
+function SkillsAndHonorsSection() {
+  return (
+    <section id="skills" className="bg-op-white text-op-black py-24 md:py-32 px-4 md:px-6">
+      <div className="max-w-[1140px] mx-auto">
+        <SectionHeading
+          index="06"
+          eyebrow="SKILLS & HONORS"
+          title="专业技能与荣誉奖项"
+          subtitle="数据分析编程工具、AIGC 创作流与学术竞赛荣誉一览。"
+        />
+
+        <div className="grid md:grid-cols-3 gap-[5px] mb-[5px]">
+          <div className="bg-op-grey rounded-[5px] p-7">
+            <p className="text-xs font-bold uppercase tracking-wider text-op-orange mb-5">
+              01 / 语言能力
+            </p>
+            <div className="space-y-3">
+              {skillsData.language.map((l) => (
+                <div key={l.name} className="flex items-center justify-between bg-op-white rounded-[3px] px-4 py-3">
+                  <span className="text-sm font-bold">
+                    {l.level === 100 ? l.name.replace('母语', '') : l.name}
+                  </span>
+                  <span className="font-display text-xl font-extrabold text-op-black">
+                    {l.level === 100 ? '母语' : l.level}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-op-grey rounded-[5px] p-7">
+            <p className="text-xs font-bold uppercase tracking-wider text-op-orange mb-5">
+              02 / 数据分析与编程
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {skillsData.dataTools.map((tool) => (
+                <span key={tool} className="px-3.5 py-2 rounded-[3px] bg-op-white text-xs sm:text-sm font-bold text-op-black">
+                  {tool}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-op-grey rounded-[5px] p-7">
+            <p className="text-xs font-bold uppercase tracking-wider text-op-orange mb-5">
+              03 / 设计剪辑与 AIGC
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {skillsData.designTools.map((tool) => (
+                <span key={tool} className="px-3.5 py-2 rounded-[3px] bg-op-white text-xs sm:text-sm font-bold text-op-black">
+                  {tool}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Honors Strip */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-[5px]">
+          {honorsData.map((h, i) => (
+            <div key={h} className="bg-op-black text-op-white rounded-[5px] px-6 py-5 flex items-center justify-between gap-4">
+              <span className="font-display text-base font-bold">{h}</span>
+              <span className="font-display text-xs font-bold text-op-orange shrink-0">0{i + 1}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* -------- TOTAL (Part 2): Big-Title Poster Sliding Portfolio Marquee ------- */
+const POSTER_ROW_1 = [
+  {
+    type: 'image',
+    src: 'poster-typeflow.jpg',
+    projectId: 'typeflow-engine',
+    badge: 'AI PRODUCT',
+    caption: 'TypeFlow — AI 公众号排版引擎',
+    w: 'w-[300px] sm:w-[400px]',
+  },
+  {
+    type: 'typo',
+    theme: 'black',
+    bigText: '68',
+    kicker: 'HRBP DATA MODEL',
+    title: '全国 HRBP 经营指标体系',
+    sub: '2套核心模型 · 自动化可视化仪表盘',
+    projectId: 'data-model',
+    w: 'w-[280px] sm:w-[360px]',
+  },
+  {
+    type: 'image',
+    src: 'poster-luckin-ai.jpg',
+    projectId: 'ai-platform',
+    badge: 'AI WORKFLOW',
+    caption: '小鹿听你说 · 3400+ 条建议 AI 闭环',
+    w: 'w-[300px] sm:w-[400px]',
+  },
+  {
+    type: 'typo',
+    theme: 'orange',
+    bigText: '100W+',
+    kicker: 'VIRAL CONTENT',
+    title: '南都周刊 & 爱思唯尔内容矩阵',
+    sub: '全平台百万级阅读 · 30+ 篇爆款原创',
+    projectId: 'intern-nandu',
+    w: 'w-[280px] sm:w-[370px]',
+  },
+]
+
+const POSTER_ROW_2 = [
+  {
+    type: 'typo',
+    theme: 'black',
+    bigText: 'BRAND PR',
+    kicker: 'ASTON MARTIN · RUDER FINN',
+    title: '阿斯顿·马丁品牌文案与舆情',
+    sub: '豪华汽车全渠道传播与风险洞察',
+    projectId: 'ruderfinn-copywriting',
+    w: 'w-[310px] sm:w-[400px]',
+  },
+  {
+    type: 'typo',
+    theme: 'white',
+    bigText: '400K',
+    kicker: 'PYTHON & TABLEAU',
+    title: '40 万条借阅数据可视化分析',
+    sub: '12 个数据看板 · 获图书馆管理层采纳',
+    projectId: 'research-library-data',
+    w: 'w-[280px] sm:w-[360px]',
+  },
+  {
+    type: 'typo',
+    theme: 'grey',
+    bigText: '156',
+    kicker: 'POLICY TEXT CODING',
+    title: '农林科学院数字化政策课题',
+    sub: '156 份政策编码建模与独立课题报告',
+    projectId: 'intern-academy',
+    w: 'w-[290px] sm:w-[370px]',
+  },
+  {
+    type: 'typo',
+    theme: 'orange',
+    bigText: '100%',
+    kicker: 'CROSS-DEPT DELIVERY',
+    title: '瑞幸跨部门项目与门店培训',
+    sub: '4 场线上全员培训 · 交付率 100%',
+    projectId: 'cross-dept',
+    w: 'w-[280px] sm:w-[360px]',
+  },
+]
+
+function PosterTile({ item, onOpen }) {
+  if (item.type === 'image') {
+    return (
+      <button
+        onClick={() => onOpen(item.projectId)}
+        className={`group relative shrink-0 ${item.w} h-[220px] sm:h-[280px] rounded-[5px] overflow-hidden bg-op-black cursor-pointer text-left`}
+      >
+        <img
+          src={`${BASE}${item.src}`}
+          alt={item.caption}
+          loading="lazy"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-5">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-op-orange mb-1">
+            {item.badge}
+          </span>
+          <div className="flex items-center justify-between gap-3 text-white">
+            <span className="font-display text-base sm:text-lg font-bold">{item.caption}</span>
+            <CornerArrow />
+          </div>
+        </div>
+      </button>
+    )
+  }
+
+  const themeMap = {
+    black: 'bg-op-black text-op-white border-white/10',
+    orange: 'bg-op-orange text-op-black border-black/10',
+    white: 'bg-op-white text-op-black border-black/15',
+    grey: 'bg-op-grey text-op-black border-black/10',
+  }
+
+  const accentMap = {
+    black: 'text-op-orange',
+    orange: 'text-op-white',
+    white: 'text-op-orange',
+    grey: 'text-op-orange',
+  }
+
+  return (
+    <button
+      onClick={() => onOpen(item.projectId)}
+      className={`group relative shrink-0 ${item.w} h-[220px] sm:h-[280px] rounded-[5px] overflow-hidden border p-6 flex flex-col justify-between text-left cursor-pointer transition-transform duration-500 hover:-translate-y-1 ${themeMap[item.theme]}`}
+    >
+      {/* Swiss Grid Overlay */}
+      <div className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[linear-gradient(currentColor_1px,transparent_1px),linear-gradient(90deg,currentColor_1px,transparent_1px)] bg-[size:28px_28px]" />
+
+      <div className="relative flex items-center justify-between gap-2 w-full">
+        <span className={`text-[11px] font-bold uppercase tracking-[0.14em] ${accentMap[item.theme]}`}>
+          {item.kicker}
+        </span>
+        <CornerArrow />
+      </div>
+
+      <div className="relative my-auto">
+        <p className="font-display text-[54px] sm:text-[74px] font-extrabold tracking-[-0.04em] leading-[0.88]">
+          {item.bigText}
+        </p>
+      </div>
+
+      <div className="relative pt-3 border-t border-current/15 w-full">
+        <p className="text-sm sm:text-base font-bold leading-snug">{item.title}</p>
+        <p className="text-xs opacity-70 mt-0.5 truncate">{item.sub}</p>
+      </div>
+    </button>
+  )
+}
+
+function PortfolioMarqueeSection({ onOpen }) {
+  return (
+    <section id="portfolio" className="bg-op-black text-op-white py-24 md:py-32 overflow-hidden">
+      <div className="max-w-[780px] mx-auto px-4 md:px-6 text-left md:text-center mb-14 md:mb-16">
+        <p className="text-xs font-bold uppercase tracking-[0.15em] text-op-orange mb-4">
+          PORTFOLIO SHOWCASE / 作品集总览
+        </p>
+        <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.02em] leading-[1.08] mb-4">
+          <MaskReveal>大字海报 · 实战作品集</MaskReveal>
+        </h2>
+        <p className="text-sm sm:text-base text-op-stone">
+          悬停暂停浏览，点击任意一张海报即可打开完整 STAR 案例复盘与项目实景原图。
+        </p>
+      </div>
+
+      <div className="op-marquee-wrap space-y-3">
+        <div className="overflow-hidden">
+          <div className="flex gap-3 w-max op-marquee-left">
+            {[...POSTER_ROW_1, ...POSTER_ROW_1].map((item, idx) => (
+              <PosterTile key={`r1-${idx}`} item={item} onOpen={onOpen} />
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-hidden">
+          <div className="flex gap-3 w-max op-marquee-right">
+            {[...POSTER_ROW_2, ...POSTER_ROW_2].map((item, idx) => (
+              <PosterTile key={`r2-${idx}`} item={item} onOpen={onOpen} />
             ))}
           </div>
         </div>
       </div>
-    </Section>
+    </section>
   )
 }
 
-function Education() {
-  return (
-    <Section id="education">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <h2 className="text-3xl font-bold text-ink text-center mb-12">教育经历</h2>
-        <div className="space-y-0">
-          {educationData.map((item, idx) => (
-            <TimelineCard key={idx} data={item} isEducation />
-          ))}
-        </div>
-      </div>
-    </Section>
-  )
-}
-
-function ProjectModal({ projectId, onClose }) {
-  const project = projectDetails[projectId]
-  if (!project) return null
-
-  const hasTypedSections = project.sections.some(s => s.type)
-
-  const getLabelBadge = (type, label) => {
-    if (type === 'bg') return (
-      <span className="inline-flex items-center px-3 py-1 rounded-full bg-royal/10 text-royal text-xs font-bold tracking-wide">{label || '背景'}</span>
-    )
-    if (type === 'result') return (
-      <span className="inline-flex items-center px-3 py-1 rounded-full bg-royal-dark/10 text-royal-dark text-xs font-bold tracking-wide">{label || '工作成果'}</span>
-    )
-    return (
-      <span className="inline-flex items-center px-3 py-1 rounded-full bg-royal-light/20 text-royal text-xs font-bold tracking-wide">{label || '执行'}</span>
-    )
+/* --------------------------- Final CTA & Footer ---------------------------- */
+function FinalCtaAndFooter({ onContact }) {
+  const [copied, setCopied] = useState('')
+  const copy = (val, key) => {
+    navigator.clipboard?.writeText(val)
+    setCopied(key)
+    setTimeout(() => setCopied(''), 1800)
   }
 
-  const renderImages = (images) => {
-    if (!images || images.length === 0) return null
-    return (
-      <div className={`mt-4 grid ${images.length === 1 ? 'grid-cols-1 max-w-md' : 'grid-cols-2'} gap-4`}>
-        {images.map((img, i) => (
-          <div key={i} className="rounded-xl overflow-hidden border border-ink-muted/8 shadow-sm">
-            <img src={img} alt="" className="w-full" />
+  return (
+    <footer id="contact" className="bg-op-white text-op-black pt-24 md:pt-32 pb-10 px-4 md:px-6">
+      <div className="max-w-[1200px] mx-auto">
+        <div className="max-w-[780px] mx-auto text-left md:text-center pb-20 md:pb-28">
+          <h2 className="font-display text-[40px] sm:text-[64px] lg:text-[78px] font-bold tracking-[-0.02em] leading-[0.98] mb-6">
+            <MaskReveal>期待与你，</MaskReveal>
+            <MaskReveal delay={0.08}>开启下一段<span className="text-op-orange">精彩</span></MaskReveal>
+          </h2>
+          <p className="text-sm sm:text-base text-neutral-600 mb-9 max-w-[440px] md:mx-auto">
+            感谢您浏览我的个人简历与作品集，欢迎随时电话或邮件联系交流。
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-start md:items-center md:justify-center gap-5">
+            <button
+              onClick={onContact}
+              className="group inline-flex items-center gap-3 h-12 px-6 rounded-[2px] bg-op-black text-op-white text-xs font-bold uppercase tracking-tight cursor-pointer"
+            >
+              <RollText>GET IN TOUCH</RollText>
+              <CornerArrow />
+            </button>
+
+            <button
+              onClick={() => copy(personalInfo.email, 'email')}
+              className="link-line font-display text-xs sm:text-sm font-bold uppercase tracking-tight text-op-black cursor-pointer"
+            >
+              {copied === 'email' ? 'COPIED TO CLIPBOARD ✓' : personalInfo.email.toUpperCase()}
+            </button>
           </div>
+        </div>
+
+        <div className="border-t border-black/10 pt-10 grid md:grid-cols-12 gap-10 items-start">
+          <div className="md:col-span-4 flex items-end gap-4">
+            <BrandBadge onClick={() => document.getElementById('hero')?.scrollIntoView({ behavior: 'smooth' })} />
+            <div className="text-xs text-neutral-500 leading-relaxed">
+              <p className="font-bold text-op-black">{personalInfo.name} · {personalInfo.nameEn}</p>
+              <p>© {new Date().getFullYear()} All rights reserved.</p>
+            </div>
+          </div>
+
+          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8 text-xs">
+            <div>
+              <p className="font-bold uppercase tracking-tight text-neutral-400 mb-3">CONTACTS</p>
+              <ul className="space-y-2 font-bold">
+                <li>
+                  <button onClick={() => copy(personalInfo.phone, 'phone')} className="link-line cursor-pointer">
+                    {copied === 'phone' ? '已复制电话 ✓' : personalInfo.phone}
+                  </button>
+                </li>
+                <li>
+                  <a href={`mailto:${personalInfo.email}`} className="link-line break-all">
+                    {personalInfo.email}
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-bold uppercase tracking-tight text-neutral-400 mb-3">SECTIONS</p>
+              <ul className="space-y-2 font-bold">
+                {[
+                  { id: 'summary', label: '总体叙述' },
+                  { id: 'work', label: '正式工作' },
+                  { id: 'ai-project', label: 'AI 产品' },
+                  { id: 'portfolio', label: '作品集' },
+                ].map((n) => (
+                  <li key={n.id}>
+                    <button
+                      onClick={() => document.getElementById(n.id)?.scrollIntoView({ behavior: 'smooth' })}
+                      className="link-line cursor-pointer"
+                    >
+                      {n.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-bold uppercase tracking-tight text-neutral-400 mb-3">EDUCATION</p>
+              <ul className="space-y-2 text-neutral-600 font-medium">
+                <li>{personalInfo.school1}</li>
+                <li>{personalInfo.school2}</li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-bold uppercase tracking-tight text-neutral-400 mb-3">AI PROJECT</p>
+              <ul className="space-y-2 font-bold">
+                <li>
+                  <a
+                    href={aiProjectData[0].url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-line inline-flex items-center gap-1"
+                  >
+                    TypeFlow ↗
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+/* ----------------------------- Contact Modal ------------------------------- */
+function ContactModal({ onClose }) {
+  const [copied, setCopied] = useState('')
+  const copy = (val, key) => {
+    navigator.clipboard?.writeText(val)
+    setCopied(key)
+    setTimeout(() => setCopied(''), 1800)
+  }
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [onClose])
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      onClick={onClose}
+      className="fixed inset-0 z-[100] bg-black/55 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="联系方式"
+    >
+      <motion.div
+        initial={{ y: 24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 24, opacity: 0 }}
+        transition={{ duration: 0.35, ease: OP_EASE }}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-op-white rounded-[5px] max-w-lg w-full p-6 sm:p-8 shadow-2xl"
+      >
+        <div className="flex items-start justify-between gap-4 mb-6">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-tight text-op-orange mb-1">
+              DIRECT CONTACT
+            </p>
+            <h3 className="font-display text-2xl sm:text-3xl font-bold">
+              联系 {personalInfo.name} ({personalInfo.nameEn})
+            </h3>
+          </div>
+          <button
+            onClick={onClose}
+            className="link-line text-xs font-bold uppercase tracking-tight cursor-pointer"
+          >
+            CLOSE
+          </button>
+        </div>
+
+        <div className="space-y-2.5 mb-6">
+          <button
+            onClick={() => copy(personalInfo.phone, 'phone')}
+            className="w-full bg-op-grey hover:bg-neutral-200/80 rounded-[5px] px-4 py-4 flex items-center justify-between transition-colors cursor-pointer"
+          >
+            <div className="text-left">
+              <span className="block text-[11px] font-bold uppercase text-neutral-500">PHONE</span>
+              <span className="font-display text-base font-bold">{personalInfo.phone}</span>
+            </div>
+            <span className="text-xs font-bold uppercase text-op-orange">
+              {copied === 'phone' ? 'COPIED ✓' : 'COPY'}
+            </span>
+          </button>
+
+          <button
+            onClick={() => copy(personalInfo.email, 'email')}
+            className="w-full bg-op-grey hover:bg-neutral-200/80 rounded-[5px] px-4 py-4 flex items-center justify-between transition-colors cursor-pointer"
+          >
+            <div className="text-left">
+              <span className="block text-[11px] font-bold uppercase text-neutral-500">EMAIL</span>
+              <span className="font-display text-base font-bold break-all">{personalInfo.email}</span>
+            </div>
+            <span className="text-xs font-bold uppercase text-op-orange shrink-0 ml-3">
+              {copied === 'email' ? 'COPIED ✓' : 'COPY'}
+            </span>
+          </button>
+        </div>
+
+        <a
+          href={`mailto:${personalInfo.email}`}
+          className="group w-full h-12 rounded-[2px] bg-op-black text-op-white text-xs font-bold uppercase tracking-tight flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <RollText>SEND AN EMAIL</RollText>
+          <CornerArrow />
+        </a>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+/* ----------------------------- Project Modal ------------------------------- */
+function ProjectModal({ projectId, onClose }) {
+  const project = projectDetails[projectId]
+  const [zoom, setZoom] = useState(null)
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') (zoom ? setZoom(null) : onClose())
+    }
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [onClose, zoom])
+
+  if (!project) return null
+
+  const Images = ({ list }) => {
+    if (!list?.length) return null
+    return (
+      <div className={`mt-4 grid gap-[5px] ${list.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2'}`}>
+        {list.map((src) => (
+          <button
+            key={src}
+            onClick={() => setZoom(src)}
+            className="group relative rounded-[5px] overflow-hidden bg-op-grey border border-black/5 cursor-zoom-in"
+          >
+            <img
+              src={src}
+              alt={`${project.title} 配图`}
+              loading="lazy"
+              className="w-full transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+          </button>
         ))}
       </div>
     )
@@ -749,395 +1504,135 @@ function ProjectModal({ projectId, onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/60 backdrop-blur-md"
+      transition={{ duration: 0.25 }}
       onClick={onClose}
+      className="fixed inset-0 z-[100] bg-black/55 flex items-end sm:items-center justify-center sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-label={project.title}
     >
       <motion.div
-        initial={{ y: 40, opacity: 0 }}
+        initial={{ y: 32, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 40, opacity: 0 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-        className="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-hidden shadow-2xl"
+        exit={{ y: 32, opacity: 0 }}
+        transition={{ duration: 0.38, ease: OP_EASE }}
         onClick={(e) => e.stopPropagation()}
+        className="bg-op-white w-full sm:max-w-3xl max-h-[92vh] sm:max-h-[88vh] rounded-t-[5px] sm:rounded-[5px] overflow-hidden shadow-2xl flex flex-col"
       >
-        <div className="bg-gradient-to-r from-royal to-royal-light px-8 py-6 flex items-center justify-between">
+        <div className="flex items-start justify-between gap-4 px-6 sm:px-8 py-5 border-b border-black/10">
           <div>
-            <p className="text-white/60 text-xs tracking-widest uppercase mb-1">Project Detail</p>
-            <h3 className="text-2xl font-bold text-white tracking-tight">{project.title}</h3>
+            <p className="text-[11px] font-bold uppercase tracking-tight text-op-orange mb-1">
+              CASE STUDY
+            </p>
+            <h3 className="font-display text-xl sm:text-2xl font-bold">{project.title}</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200"
+            className="link-line text-xs font-bold uppercase tracking-tight cursor-pointer shrink-0 pt-1"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            CLOSE
           </button>
         </div>
 
-        <div className="overflow-y-auto max-h-[calc(88vh-88px)] p-8 space-y-8">
-          {project.sections.map((section, idx) => (
-            <div key={idx}>
-              {hasTypedSections ? (
-                <div>
-                  <div className="mb-3">{getLabelBadge(section.type, section.label)}</div>
-                  {section.text && (
-                    <p className="text-[15px] text-ink-light leading-relaxed mb-3">{section.text}</p>
-                  )}
-                  {section.bullets && (
-                    <ul className="space-y-3 mb-3">
-                      {section.bullets.map((bullet, bi) => {
-                        const bulletText = typeof bullet === 'string' ? bullet : bullet.text
-                        const bulletImages = typeof bullet === 'object' ? bullet.images : null
-                        return (
-                          <li key={bi} className="flex items-start gap-2 text-[15px] text-ink-light leading-relaxed">
-                            <span className="text-royal mt-1.5 flex-shrink-0">•</span>
-                            <span>{bulletText}</span>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  )}
-                  {renderImages(section.images || (typeof section.bullets?.[0] === 'object' ? null : null))}
-                  {section.bullets && section.bullets.some(b => typeof b === 'object' && b.images) && (
-                    <div className="space-y-4">
-                      {section.bullets.filter(b => typeof b === 'object' && b.images).map((bullet, bi) => (
-                        <div key={bi}>{renderImages(bullet.images)}</div>
-                      ))}
-                    </div>
-                  )}
-                  {section.image && renderImages([section.image])}
-                </div>
-              ) : (
-                <div>
-                  <div className="flex items-start gap-3 mb-4">
-                    <span className="flex items-center justify-center w-7 h-7 rounded-full bg-royal text-white text-xs font-bold flex-shrink-0">
-                      {idx + 1}
-                    </span>
-                    <p className="text-ink font-medium text-[15px] leading-relaxed">{section.text}</p>
-                  </div>
-                  {section.image && renderImages([section.image])}
-                  {section.images && renderImages(section.images)}
-                </div>
-              )}
-            </div>
-          ))}
+        <div className="overflow-y-auto px-6 sm:px-8 py-7 space-y-8">
+          {project.sections.map((s, idx) => {
+            const bulletImgs = (s.bullets || [])
+              .filter((b) => typeof b === 'object' && b.images)
+              .flatMap((b) => b.images)
+
+            return (
+              <div key={idx} className="border-t border-black/10 pt-5 first:border-0 first:pt-0">
+                <span className="inline-block px-2 py-0.5 rounded-[2px] bg-op-black text-op-white text-[11px] font-bold uppercase tracking-tight mb-3">
+                  {s.label}
+                </span>
+                {s.text && <p className="text-sm sm:text-[15px] text-neutral-700 leading-relaxed">{s.text}</p>}
+                {s.bullets && (
+                  <ul className="space-y-2.5 mt-1">
+                    {s.bullets.map((b, bi) => (
+                      <li key={bi} className="flex gap-3 text-sm sm:text-[15px] text-neutral-700 leading-relaxed">
+                        <span className="font-display text-xs font-bold text-op-orange pt-0.5 shrink-0">0{bi + 1}</span>
+                        <span>{typeof b === 'string' ? b : b.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Images list={bulletImgs} />
+                <Images list={s.images || (s.image ? [s.image] : null)} />
+              </div>
+            )
+          })}
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {zoom && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={(e) => { e.stopPropagation(); setZoom(null) }}
+            className="fixed inset-0 z-[110] bg-black/90 flex items-center justify-center p-4 cursor-zoom-out"
+          >
+            <motion.img
+              initial={{ scale: 0.96 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.96 }}
+              src={zoom}
+              alt="放大预览"
+              className="max-w-full max-h-full rounded-[5px] shadow-2xl"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }
 
-function Work({ onProjectClick }) {
-  return (
-    <Section id="work">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <h2 className="text-3xl font-bold text-ink text-center mb-12">正式工作经历</h2>
-        <div className="space-y-0">
-          {workData.map((item, idx) => (
-            <TimelineCard key={idx} data={item} isWork onProjectClick={onProjectClick} />
-          ))}
-        </div>
-      </div>
-    </Section>
-  )
-}
+/* ----------------------------------- App ---------------------------------- */
+export default function App() {
+  const [ready, setReady] = useState(false)
+  const [activeProject, setActiveProject] = useState(null)
+  const [contactOpen, setContactOpen] = useState(false)
 
-function AIProject({ onProjectClick }) {
-  return (
-    <Section id="ai-project">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <h2 className="text-3xl font-bold text-ink text-center mb-12">AI产品项目</h2>
-        {aiProjectData.map((project, idx) => (
-          <div key={idx} className="relative pl-8 border-l-2 border-ink-muted/20">
-            <div className="absolute -left-[9px] top-0 w-4 h-4 bg-royal rounded-full" />
-            <div className="bg-white rounded-lg p-6 mb-6 border border-ink-muted/10">
-              <div className="flex flex-wrap items-center gap-3 mb-2">
-                <h3 className="text-xl font-semibold text-ink">{project.title}</h3>
-                <span className="px-2 py-1 bg-royal-pale text-royal-dark text-xs rounded">
-                  {project.role}
-                </span>
-              </div>
-              <p className="text-sm text-ink-muted mb-3">{project.period}</p>
-              {project.url && (
-                <a href={project.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-royal hover:text-royal-dark mb-3 hover:underline">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-                  {project.url}
-                </a>
-              )}
-              <p className="text-sm text-ink-light mb-4">{project.description}</p>
-              <ul className="mt-4 space-y-4">
-                {project.achievements.map((item, i) => (
-                  <li key={i} className="text-sm text-ink-light">
-                    {item.projectId ? (
-                      <button
-                        onClick={() => onProjectClick && onProjectClick(item.projectId)}
-                        className="group inline-flex items-center gap-2 px-3 py-1.5 -ml-3 rounded-lg text-royal font-semibold hover:bg-royal-pale transition-all duration-200"
-                      >
-                        <span>{item.title}</span>
-                        <svg className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </button>
-                    ) : (
-                      <span className="font-semibold text-ink">{item.title}</span>
-                    )}
-                    <span className="ml-1">— {item.desc}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ))}
-      </div>
-    </Section>
-  )
-}
-
-function Internship({ onProjectClick }) {
-  return (
-    <Section id="internship">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <h2 className="text-3xl font-bold text-ink text-center mb-12">实习经历</h2>
-        <div className="space-y-0">
-          {internshipData.map((item, idx) => (
-            <div key={idx} className="relative pl-8 border-l-2 border-ink-muted/20">
-              <div className="absolute -left-[9px] top-0 w-4 h-4 bg-royal-light rounded-full" />
-              <div className="bg-white rounded-lg p-6 mb-6 border border-ink-muted/10">
-                <div className="flex flex-wrap items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-ink">{item.company}</h3>
-                  {item.projectId && (
-                    <button
-                      onClick={() => onProjectClick && onProjectClick(item.projectId)}
-                      className="group inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-royal text-sm font-semibold hover:bg-royal-pale transition-all duration-200"
-                    >
-                      <span>查看详情</span>
-                      <svg className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-3 mb-4">
-                  <p className="text-ink-light">{item.title}</p>
-                  <span className="text-ink-muted/40">|</span>
-                  <p className="text-sm text-ink-muted">{item.period}</p>
-                </div>
-                <ul className="space-y-3">
-                  {item.achievements.map((ach, i) => (
-                    <li key={i} className="text-sm text-ink-light flex items-start">
-                      <span className="text-royal mr-2 mt-0.5">•</span>
-                      <span>
-                        <span className="font-semibold text-ink">{ach.title}</span>
-                        <span className="ml-1">— {ach.desc}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </Section>
-  )
-}
-
-function Research({ onProjectClick }) {
-  return (
-    <Section id="research">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <h2 className="text-3xl font-bold text-ink text-center mb-12">科研项目</h2>
-        <div className="space-y-0">
-          {researchData.map((item, idx) => (
-            <div key={idx} className="relative pl-8 border-l-2 border-ink-muted/20">
-              <div className="absolute -left-[9px] top-0 w-4 h-4 bg-royal-light rounded-full" />
-              <div className="bg-white rounded-lg p-6 mb-6 border border-ink-muted/10">
-                <div className="flex flex-wrap items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-ink">{item.title}</h3>
-                  <span className="px-2 py-1 bg-royal-pale text-royal-dark text-xs rounded">
-                    {item.role}
-                  </span>
-                  {item.projectId && (
-                    <button
-                      onClick={() => onProjectClick && onProjectClick(item.projectId)}
-                      className="group inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-royal text-sm font-semibold hover:bg-royal-pale transition-all duration-200"
-                    >
-                      <span>查看详情</span>
-                      <svg className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-                <p className="text-sm text-ink-muted mb-1">{item.period}</p>
-                <p className="text-sm text-ink-light">{item.description}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </Section>
-  )
-}
-
-function Skills() {
-  return (
-    <Section id="skills">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <h2 className="text-3xl font-bold text-ink text-center mb-12">专业技能</h2>
-        
-        <div className="grid md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-2xl p-6 border border-ink-muted/10 shadow-sm hover:shadow-md transition-shadow duration-300">
-            <div className="flex items-center gap-2 mb-5">
-              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-royal/10 text-royal">
-                <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" /></svg>
-              </span>
-              <h3 className="text-lg font-semibold text-ink">语言能力</h3>
-            </div>
-            <div className="space-y-3">
-              {skillsData.language.map((item, idx) => (
-                <LanguageCard key={idx} name={item.name} level={item.level} icon={item.icon} />
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl p-6 border border-ink-muted/10 shadow-sm hover:shadow-md transition-shadow duration-300">
-            <div className="flex items-center gap-2 mb-5">
-              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-royal/10 text-royal">
-                <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-              </span>
-              <h3 className="text-lg font-semibold text-ink">数据分析/编程工具</h3>
-            </div>
-            <div className="flex flex-wrap">
-              {skillsData.dataTools.map((skill, idx) => (
-                <SkillTag key={idx}>{skill}</SkillTag>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl p-6 border border-ink-muted/10 shadow-sm hover:shadow-md transition-shadow duration-300">
-            <div className="flex items-center gap-2 mb-5">
-              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-royal/10 text-royal">
-                <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>
-              </span>
-              <h3 className="text-lg font-semibold text-ink">设计剪辑</h3>
-            </div>
-            <div className="flex flex-wrap">
-              {skillsData.designTools.map((skill, idx) => (
-                <SkillTag key={idx}>{skill}</SkillTag>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </Section>
-  )
-}
-
-function Honors() {
-  return (
-    <Section id="honors">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <h2 className="text-3xl font-bold text-ink text-center mb-12">荣誉奖项</h2>
-        <div className="flex flex-wrap justify-center gap-4">
-          {honorsData.map((honor, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ delay: idx * 0.1 }}
-              className="px-6 py-4 bg-white rounded-lg shadow-sm text-ink-light border border-ink-muted/10"
-            >
-              <span className="text-xl mr-2">🏆</span>
-              {honor}
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </Section>
-  )
-}
-
-function Contact() {
-  const [copied, setCopied] = useState('')
-
-  const copyToClipboard = (text, type) => {
-    navigator.clipboard.writeText(text)
-    setCopied(type)
-    setTimeout(() => setCopied(''), 2000)
+  const openProject = (id) => {
+    if (id && projectDetails[id]) setActiveProject(id)
   }
 
   return (
-    <Section id="contact">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
-        <h2 className="text-3xl font-bold text-ink mb-12">联系我</h2>
-        
-        <div className="bg-white rounded-2xl p-8 border border-ink-muted/10 shadow-sm">
-          <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-8">
-            <button
-              onClick={() => copyToClipboard(personalInfo.phone, 'phone')}
-              className="flex items-center gap-3 px-6 py-4 bg-white rounded-xl border border-ink-muted/15 hover:border-royal/30 hover:shadow-md transition-all duration-200 w-full md:w-auto"
-            >
-              <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-royal/10 text-royal flex-shrink-0">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
-              </span>
-              <div className="text-left">
-                <p className="text-xs text-ink-muted mb-0.5">电话</p>
-                <p className="text-ink font-medium">{personalInfo.phone}</p>
-              </div>
-              {copied === 'phone' && <span className="text-royal text-sm ml-2">✓</span>}
-            </button>
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {!ready && <Preloader onDone={() => setReady(true)} />}
+      </AnimatePresence>
 
-            <button
-              onClick={() => copyToClipboard(personalInfo.email, 'email')}
-              className="flex items-center gap-3 px-6 py-4 bg-white rounded-xl border border-ink-muted/15 hover:border-royal/30 hover:shadow-md transition-all duration-200 w-full md:w-auto"
-            >
-              <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-royal/10 text-royal flex-shrink-0">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-              </span>
-              <div className="text-left">
-                <p className="text-xs text-ink-muted mb-0.5">邮箱</p>
-                <p className="text-ink font-medium">{personalInfo.email}</p>
-              </div>
-              {copied === 'email' && <span className="text-royal text-sm ml-2">✓</span>}
-            </button>
-          </div>
+      <div className="min-h-screen bg-op-white text-op-black">
+        <FloatingNav onContact={() => setContactOpen(true)} />
+        <main>
+          {/* 总：首屏 + 总体叙述 */}
+          <Hero ready={ready} onContact={() => setContactOpen(true)} />
+          <ExecutiveSummary />
 
-          <p className="text-ink-muted text-sm">
-            感谢您查看我的简历，期待与您交流！
-          </p>
-        </div>
+          {/* 分：各独立履历模块 */}
+          <EducationSection />
+          <WorkSection onOpen={openProject} />
+          <AIProjectSection onOpen={openProject} />
+          <InternshipSection onOpen={openProject} />
+          <ResearchSection onOpen={openProject} />
+          <SkillsAndHonorsSection />
 
-        <p className="mt-12 text-sm text-ink-muted/60">
-          © 2025 {personalInfo.name} {personalInfo.nameEn}. All rights reserved.
-        </p>
+          {/* 总：大字海报滑动作品集收束 */}
+          <PortfolioMarqueeSection onOpen={openProject} />
+        </main>
+        <FinalCtaAndFooter onContact={() => setContactOpen(true)} />
+
+        <AnimatePresence>
+          {activeProject && (
+            <ProjectModal key={activeProject} projectId={activeProject} onClose={() => setActiveProject(null)} />
+          )}
+          {contactOpen && (
+            <ContactModal key="contact" onClose={() => setContactOpen(false)} />
+          )}
+        </AnimatePresence>
       </div>
-    </Section>
+    </MotionConfig>
   )
 }
-
-function App() {
-  const [activeProject, setActiveProject] = useState(null)
-
-  return (
-    <div className="min-h-screen bg-ivory">
-      <Navbar />
-      <Hero />
-      <About />
-      <Education />
-      <Work onProjectClick={setActiveProject} />
-      <AIProject onProjectClick={setActiveProject} />
-        <Internship onProjectClick={setActiveProject} />
-      <Research onProjectClick={setActiveProject} />
-      <Skills />
-      <Honors />
-      <Contact />
-      {activeProject && (
-        <ProjectModal projectId={activeProject} onClose={() => setActiveProject(null)} />
-      )}
-    </div>
-  )
-}
-
-export default App

@@ -1,32 +1,294 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #F3F4F6;
-  --color-frost: #E5E7EB;
-  --color-ink: #111827;
-  --color-ink-light: #374151;
-  --color-ink-muted: #6B7280;
-  --color-royal: #2563EB;
-  --color-royal-light: #3B82F6;
-  --color-royal-soft: #60A5FA;
-  --color-royal-pale: #DBEAFE;
-  --color-royal-dark: #1D4ED8;
-  --color-navy: #111827;
-  --color-navy-light: #1F2937;
+  --font-sans: "Bricolage Grotesque", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "ZCOOL KuaiLe", "Noto Sans SC", "PingFang SC", sans-serif;
+  /* Warm Watercolor Lion Palette */
+  --color-op-black: #2B1F16;
+  --color-op-dark: #1E1510;
+  --color-op-white: #FDFBF7;
+  --color-op-card: #FFFFFF;
+  --color-op-grey: #F4EDE1;
+  --color-op-stone: #D8C7B6;
+  --color-op-orange: #E07A18;
+  --color-op-blush: #F7B28B;
+}
+
+:root {
+  --op-ease: cubic-bezier(0.625, 0.05, 0, 1);
+  --op-line-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 88px;
 }
 
 body {
-  @apply bg-ivory text-ink;
+  background-color: #FDFBF7;
+  color: #2B1F16;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  cursor: url('/Leoisthebest/lion-cursor.png') 20 20, auto;
 }
 
-* {
-  @apply box-border;
+a, button, [role="button"], .cursor-pointer {
+  cursor: url('/Leoisthebest/lion-cursor.png') 20 20, pointer;
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 ::selection {
-  @apply bg-royal/20;
+  background: #E07A18;
+  color: #FDFBF7;
+}
+
+:focus-visible {
+  outline: 2px solid #E07A18;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Signature Orange Panda Rolling Characters */
+.text-roll {
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.15;
+  vertical-align: middle;
+}
+
+.text-roll__char {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.5s var(--op-ease);
+  transition-delay: calc(var(--i) * 12ms);
+  white-space: pre;
+}
+
+.text-roll__char::after {
+  content: attr(data-char);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 100%;
+}
+
+.group:hover .text-roll__char,
+a:hover .text-roll__char,
+button:hover .text-roll__char {
+  transform: translateY(-100%);
+}
+
+/* Sliding Arrow Swap */
+.arrow-swap {
+  position: relative;
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.arrow-swap svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s var(--op-ease);
+}
+
+.arrow-swap svg:first-child {
+  transform: translateX(0);
+}
+
+.arrow-swap svg:last-child {
+  transform: translateX(-115%);
+}
+
+.group:hover .arrow-swap svg:first-child,
+a:hover .arrow-swap svg:first-child,
+button:hover .arrow-swap svg:first-child {
+  transform: translateX(115%);
+}
+
+.group:hover .arrow-swap svg:last-child,
+a:hover .arrow-swap svg:last-child,
+button:hover .arrow-swap svg:last-child {
+  transform: translateX(0);
+}
+
+/* Animated Underline Sweep */
+.link-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0% 100%;
+  background-size: 0% 1.5px;
+  padding-bottom: 2px;
+  transition: background-size 0.45s var(--op-line-ease);
+}
+
+.link-line:hover,
+.link-line.is-active {
+  background-size: 100% 1.5px;
+}
+
+/* Expandable Nav Extra Grid */
+.nav-extra {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 0.55s var(--op-ease);
+}
+
+.nav-extra.is-open {
+  grid-template-columns: 1fr;
+}
+
+.nav-extra__inner {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Burger Micro-Hover & Morph */
+.op-burger span {
+  display: block;
+  width: 14px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.45s var(--op-ease);
+}
+
+.op-burger:not(.is-open):hover span:first-child {
+  transform: translateY(-2px);
+}
+
+.op-burger:not(.is-open):hover span:last-child {
+  transform: translateY(2px);
+}
+
+.op-burger.is-open span:first-child {
+  transform: translateY(3px) rotate(45deg);
+}
+
+.op-burger.is-open span:last-child {
+  transform: translateY(-3px) rotate(-45deg);
+}
+
+/* Pure CSS Sibling Card Dimming */
+.op-dim-grid:has(li:hover) li:not(:hover) .op-dim-card {
+  opacity: 0.45;
+  background-color: transparent;
+}
+
+.op-dim-card {
+  transition: opacity 0.3s ease, background-color 0.3s ease;
+}
+
+/* Lenticular Ridged Surface Overlay */
+.lenticular-ridges {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.12) 0px,
+    rgba(255, 255, 255, 0.12) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: overlay;
+}
+
+/* Warm Watercolor Paper Kinetic Grid */
+@keyframes op-grid-drift {
+  0% { background-position: 0px 0px; }
+  100% { background-position: 44px 44px; }
+}
+
+.hero-kinetic-grid {
+  background-image:
+    radial-gradient(rgba(43, 31, 22, 0.08) 1.2px, transparent 1.2px);
+  background-size: 28px 28px;
+  animation: op-grid-drift 18s linear infinite;
+}
+
+@keyframes op-orb-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(26px, -22px, 0) scale(1.08); }
+}
+
+@keyframes op-orb-float-rev {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-22px, 26px, 0) scale(0.94); }
+}
+
+.hero-orb-1 {
+  animation: op-orb-float 11s ease-in-out infinite;
+}
+
+.hero-orb-2 {
+  animation: op-orb-float-rev 14s ease-in-out infinite;
+}
+
+@keyframes op-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.op-spin-slow {
+  animation: op-spin-slow 24s linear infinite;
+}
+
+@keyframes lion-bob {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+.lion-bob {
+  animation: lion-bob 4.2s ease-in-out infinite;
+}
+
+/* Smooth Infinite Dual-Row Marquee */
+@keyframes op-marquee-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes op-marquee-right {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.op-marquee-left {
+  animation: op-marquee-left 38s linear infinite;
+}
+
+.op-marquee-right {
+  animation: op-marquee-right 42s linear infinite;
+}
+
+.op-marquee-wrap:hover .op-marquee-left,
+.op-marquee-wrap:hover .op-marquee-right {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .op-marquee-left,
+  .op-marquee-right,
+  .hero-kinetic-grid,
+  .hero-orb-1,
+  .hero-orb-2,
+  .op-spin-slow,
+  .lion-bob {
+    animation: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
